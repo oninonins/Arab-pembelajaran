@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>مغامرة في المدينة العربية</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --sand:#f7e0a0;--deep-sand:#c8862f;--night:#1a1a2e;--ink:#2d1a0e;
+  --green:#1d6b4a;--gold:#f0b429;--red:#c0392b;--white:#fffaf0;
+  --amber:#e8800a;--teal:#0e7c6b;--purple:#6b2fa0;
+  --glass:rgba(255,248,225,0.82);--shadow:0 20px 60px rgba(30,10,0,0.35);
+  --radius:18px;--font-ar:'Traditional Arabic','Scheherazade New',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-ar);color:var(--ink);background:#1a1a2e;overflow:hidden;width:100vw;height:100vh}
+button,input{font-family:var(--font-ar);cursor:pointer}
+
+/* ── APP SHELL ── */
+.app-shell{position:relative;width:100vw;height:100vh;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;animation:fadeIn .5s ease both}
+.screen.active{display:flex;flex-direction:column}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+
+/* ══════════════════════════════════
+   OPENING SCREEN
+══════════════════════════════════ */
+#openingScreen{
+  background:
+    radial-gradient(ellipse at 20% 80%,#6b3610 0%,transparent 40%),
+    radial-gradient(ellipse at 80% 20%,#2a0e5e 0%,transparent 40%),
+    linear-gradient(160deg,#0d0720 0%,#1a0a30 30%,#2d1245 60%,#1a0510 100%);
+  align-items:center;justify-content:center;flex-direction:column;gap:0;
+}
+
+/* STARS */
+.stars-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.2;transform:scale(.8)}to{opacity:1;transform:scale(1.2)}}
+
+/* CITY SILHOUETTE SVG */
+.city-svg-wrap{position:absolute;bottom:0;left:0;right:0;pointer-events:none}
+
+/* MOON */
+.moon{position:absolute;top:6%;right:10%;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff8dc,#f0c040 60%,#e8a020 100%);
+  box-shadow:0 0 40px 15px rgba(240,180,40,.5),0 0 80px 30px rgba(240,160,20,.25);
+  animation:moonGlow 4s ease-in-out infinite alternate}
+@keyframes moonGlow{from{box-shadow:0 0 30px 10px rgba(240,180,40,.4),0 0 60px 20px rgba(240,160,20,.2)}
+  to{box-shadow:0 0 50px 20px rgba(240,190,50,.6),0 0 100px 40px rgba(240,170,30,.3)}}
+
+/* LANTERNS */
+.lantern-row{display:flex;gap:clamp(40px,8vw,120px);margin-bottom:-10px;position:relative;z-index:5}
+.lantern-svg{filter:drop-shadow(0 0 12px #f0a020) drop-shadow(0 0 25px #e07010);animation:lanternSway 4s ease-in-out infinite alternate}
+.lantern-svg:nth-child(2){animation-delay:1s}
+.lantern-svg:nth-child(3){animation-delay:2s}
+@keyframes lanternSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+.hero-card{
+  position:relative;z-index:10;
+  background:rgba(20,5,40,.75);
+  backdrop-filter:blur(20px);
+  border:2px solid rgba(240,180,40,.4);
+  border-radius:24px;
+  padding:clamp(24px,4vw,48px) clamp(32px,5vw,64px);
+  text-align:center;
+  box-shadow:0 0 60px rgba(150,80,200,.3),var(--shadow);
+  max-width:min(600px,90vw);
+}
+.game-eyebrow{font-size:clamp(13px,1.5vw,18px);color:#c0a060;letter-spacing:3px;margin-bottom:8px}
+.game-title{font-size:clamp(28px,4.5vw,56px);color:#f0d070;line-height:1.2;margin-bottom:10px;
+  text-shadow:0 0 20px rgba(240,180,40,.6)}
+.game-subtitle{font-size:clamp(14px,1.8vw,20px);color:#c0d8e8;margin-bottom:28px;line-height:1.6}
+.hero-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+.btn-primary{
+  background:linear-gradient(135deg,#e8a020,#c06010);
+  color:#fff8e0;border:none;border-radius:50px;
+  padding:14px 36px;font-size:clamp(16px,2vw,22px);
+  box-shadow:0 6px 20px rgba(200,100,20,.5);
+  transition:all .2s;font-family:var(--font-ar)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(220,120,20,.6)}
+.btn-secondary{
+  background:rgba(255,248,220,.1);color:#e0c880;
+  border:1.5px solid rgba(240,180,40,.5);border-radius:50px;
+  padding:13px 28px;font-size:clamp(14px,1.8vw,19px);
+  transition:all .2s;font-family:var(--font-ar)}
+.btn-secondary:hover{background:rgba(240,180,40,.2);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:#a0b8d0;border:1px solid rgba(160,180,220,.3);
+  border-radius:50px;padding:12px 24px;font-size:clamp(13px,1.6vw,17px);
+  transition:all .2s;font-family:var(--font-ar)}
+.btn-ghost:hover{border-color:rgba(160,180,220,.7);color:#c0d0e8}
+
+/* ══════════════════════════════════
+   CHARACTER SCREEN
+══════════════════════════════════ */
+#characterScreen{
+  background:
+    radial-gradient(ellipse at 50% 100%,#8b4513 0%,transparent 50%),
+    linear-gradient(160deg,#1a0a30,#2d1245,#1a0510);
+  align-items:center;justify-content:center;gap:32px;
+}
+.char-title{color:#f0d070;font-size:clamp(22px,3vw,38px);text-align:center;
+  text-shadow:0 0 20px rgba(240,200,40,.5)}
+.char-grid{display:flex;gap:32px;justify-content:center;flex-wrap:wrap}
+.char-card{
+  background:rgba(30,10,60,.7);backdrop-filter:blur(15px);
+  border:2px solid rgba(240,180,40,.3);border-radius:20px;
+  padding:32px 40px;text-align:center;cursor:pointer;
+  transition:all .3s;min-width:220px;
+  box-shadow:var(--shadow)}
+.char-card:hover{border-color:rgba(240,180,40,.8);transform:translateY(-6px) scale(1.03);
+  box-shadow:0 0 40px rgba(240,160,20,.3),var(--shadow)}
+.char-avatar-big{display:block;width:110px;height:110px;margin:0 auto 16px;
+  border-radius:50%;object-fit:cover;object-position:center 16%;
+  border:2px solid rgba(240,180,40,.35);
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));transform:scale(1.12)}
+.char-name{color:#f0d070;font-size:28px;margin-bottom:8px}
+.char-desc{color:#b0c0d0;font-size:16px;margin-bottom:20px;line-height:1.5}
+.btn-back{background:transparent;color:#a0b8d0;border:1px solid rgba(160,180,220,.3);
+  border-radius:50px;padding:10px 22px;font-size:15px;font-family:var(--font-ar);
+  transition:all .2s}
+.btn-back:hover{border-color:rgba(160,180,220,.7);color:#c0d0e8}
+
+/* ══════════════════════════════════
+   MAP SCREEN
+══════════════════════════════════ */
+#mapScreen{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1200 700'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230d1f3c'/%3E%3Cstop offset='0.5' stop-color='%232d4a7a'/%3E%3Cstop offset='1' stop-color='%23c87832'/%3E%3C/linearGradient%3E%3ClinearGradient id='ground' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d4944a'/%3E%3Cstop offset='1' stop-color='%238b5a28'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23sky)' width='1200' height='700'/%3E%3Cellipse cx='600' cy='720' rx='900' ry='180' fill='url(%23ground)'/%3E%3C/svg%3E") center/cover;
+  flex-direction:column;overflow:hidden;
+}
+.map-hud{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:rgba(15,5,30,.7);backdrop-filter:blur(15px);
+  border-bottom:1px solid rgba(240,180,40,.25);
+  padding:10px 20px;flex-shrink:0;z-index:10}
+.hud-profile{display:flex;align-items:center;gap:8px}
+.hud-avatar-text{
+  width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center 18%;
+  border:1.5px solid rgba(240,180,40,.35);display:block;
+  flex-shrink:0;
+}
+.hud-char-name{color:#f0d070;font-size:18px}
+.hud-stats{display:flex;gap:16px;margin-right:auto;margin-left:auto}
+.hud-stat{color:#e0c880;font-size:16px;display:flex;align-items:center;gap:4px}
+.hud-stat b{color:#fff}
+.hud-actions{display:flex;gap:8px}
+.btn-mini{background:rgba(240,180,40,.15);color:#e0c880;border:1px solid rgba(240,180,40,.4);
+  border-radius:20px;padding:6px 14px;font-size:13px;font-family:var(--font-ar);
+  transition:all .2s}
+.btn-mini:hover{background:rgba(240,180,40,.3)}
+.sound-toggle{display:flex;align-items:center;gap:6px;color:#a0b8d0;font-size:13px}
+
+.map-world{position:relative;flex:1;overflow:hidden}
+
+/* MAP SVG BACKGROUND */
+.map-bg-svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* MAP ROAD */
+.road-path{fill:none;stroke:#c8a060;stroke-width:18;stroke-linecap:round;
+  stroke-dasharray:none;opacity:.5}
+.road-path-light{fill:none;stroke:#f0d090;stroke-width:6;stroke-linecap:round;
+  stroke-dasharray:20 15;opacity:.7}
+
+/* MAP NODES */
+.map-nodes{position:absolute;inset:0}
+.map-node{
+  position:absolute;transform:translate(-50%,-50%);
+  background:rgba(20,5,40,.8);backdrop-filter:blur(10px);
+  border:2px solid rgba(240,180,40,.6);border-radius:16px;
+  padding:10px 16px;text-align:center;cursor:pointer;
+  transition:all .3s;min-width:110px;
+  box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.map-node:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.08);
+  border-color:#f0d040;box-shadow:0 0 25px rgba(240,200,40,.4)}
+.map-node.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.8)}
+.map-node.completed{border-color:#4CAF50;box-shadow:0 0 15px rgba(76,175,80,.3)}
+.node-icon-txt{font-size:28px;display:block;margin-bottom:4px}
+.node-label{color:#f0d070;font-size:14px;display:block;line-height:1.3}
+.node-sublabel{color:#a0b0c0;font-size:11px;display:block}
+.node-lock{font-size:18px;position:absolute;top:-8px;right:-8px}
+.player-token{position:absolute;transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 10px rgba(240,200,40,.8));
+  animation:tokenBob 2s ease-in-out infinite alternate;z-index:5}
+.player-token img{
+  width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:center 14%;
+  border:2px solid rgba(240,180,40,.6);display:block;
+  transform:scale(1.1);
+}
+@keyframes tokenBob{from{transform:translate(-50%,-50%) translateY(-4px)}
+  to{transform:translate(-50%,-50%) translateY(4px)}}
+
+/* ══════════════════════════════════
+   LEVEL SCREEN - FULL ENVIRONMENT
+══════════════════════════════════ */
+#levelScreen{flex-direction:column;overflow:hidden}
+.level-hud{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:rgba(15,5,30,.75);backdrop-filter:blur(15px);
+  border-bottom:1px solid rgba(240,180,40,.2);
+  padding:8px 16px;flex-shrink:0;z-index:20}
+.level-place-title{color:#f0d070;font-size:17px;font-weight:bold}
+.level-stat{color:#e0c880;font-size:14px;display:flex;align-items:center;gap:4px}
+.btn-back-map{background:rgba(255,255,255,.1);color:#e0c880;
+  border:1px solid rgba(240,180,40,.3);border-radius:20px;
+  padding:6px 16px;font-size:13px;font-family:var(--font-ar);transition:all .2s}
+.btn-back-map:hover{background:rgba(240,180,40,.2)}
+.progress-pill{background:rgba(240,180,40,.2);border:1px solid rgba(240,180,40,.4);
+  color:#f0d070;border-radius:20px;padding:4px 14px;font-size:13px}
+
+/* SCENE CONTAINER */
+.level-scene{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column}
+.level-scene.shop-focus-active .interactive-layer{
+  opacity:0;pointer-events:none;
+}
+
+/* ENVIRONMENT BACKGROUNDS */
+.env-bg{
+  position:absolute;inset:0;
+  opacity:1;
+  transform:scale(1);
+  transition:opacity .4s ease,transform .9s ease;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  will-change:opacity,transform;
+
+  background-size: cover; 
+  background-position: center 10%; 
+  background-repeat: no-repeat;
+  will-change: opacity,transform;
+}
+.env-bg.fade-out{
+  opacity:.18;
+  transform:scale(1.06);
+}
+.env-bg.fade-in{
+  opacity:1;
+  transform:scale(1.02);
+}
+
+/* MARKET */
+.env-market{
+  background:
+    /* Sky */
+    linear-gradient(180deg,#e8c46a 0%,#f0a030 35%,#d4701a 55%,#c05010 70%,#c87832 100%);
+}
+/* OASIS */
+.env-oasis{
+  background:
+    linear-gradient(180deg,#0d2045 0%,#1a3a7a 30%,#c87832 65%,#d4944a 85%,#a06020 100%);
+}
+/* MASJID */
+.env-masjid{
+  background:
+    linear-gradient(180deg,#1a0a30 0%,#2d1245 30%,#1a2a60 60%,#3a2a80 80%,#2a1a50 100%);
+}
+/* LIBRARY */
+.env-library{
+  background:
+    linear-gradient(180deg,#1a0a20 0%,#2a1535 30%,#3a2040 60%,#2a1830 80%,#201020 100%);
+}
+/* MUSEUM */
+.env-museum{
+  background:
+    linear-gradient(180deg,#0a0515 0%,#150a25 30%,#251535 60%,#1a1030 80%,#100820 100%);
+}
+
+/* SCENE SVG LAYER */
+.scene-svg{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  opacity:1;transition:opacity .35s ease;
+}
+.scene-svg.shop-bg-active{opacity:0}
+
+/* INTERACTIVE AREA */
+.interactive-layer{position:absolute;inset:0;pointer-events:none}
+.scene-obj-btn{
+  position:absolute;transform:translate(-50%,-50%);
+  background:rgba(20,5,40,.7);backdrop-filter:blur(8px);
+  border:2px solid rgba(240,180,40,.5);border-radius:14px;
+  padding:8px 14px;cursor:pointer;
+  font-family:var(--font-ar);font-size:14px;color:#f0d070;
+  text-align:center;transition:all .25s;pointer-events:all;
+  box-shadow:0 4px 15px rgba(0,0,0,.4);min-width:80px}
+.scene-obj-btn:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.1);
+  border-color:#f0d040;box-shadow:0 0 20px rgba(240,200,40,.4)}
+
+/* Animasi kunci final di tengah layar */
+.final-key-overlay{
+  position:absolute;
+  inset:0;
+  z-index:70;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  background:radial-gradient(circle at center, rgba(255,215,0,.14), rgba(20,5,40,.08) 35%, transparent 65%);
+  animation:finalKeyOverlayFade 2.2s ease-out forwards;
+}
+.final-key-center{
+  position:relative;
+  width:clamp(130px,18vw,220px);
+  height:clamp(130px,18vw,220px);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(76px,10vw,140px);
+  border:3px solid rgba(255,215,0,.9);
+  background:radial-gradient(circle, rgba(255,248,180,.30), rgba(255,170,0,.18), rgba(80,45,0,.10));
+  box-shadow:
+    0 0 35px rgba(255,215,0,1),
+    0 0 80px rgba(255,170,0,.85),
+    0 0 130px rgba(255,120,0,.55);
+  filter:drop-shadow(0 0 18px #ffd700) drop-shadow(0 0 42px #ff9800);
+  animation:finalKeyCenterBurst 2.2s ease-out forwards;
+}
+.final-key-center::before,
+.final-key-center::after{
+  content:'';
+  position:absolute;
+  inset:-46px;
+  border-radius:50%;
+  border:2px solid rgba(255,220,80,.65);
+  animation:finalKeyRing 2.2s ease-out forwards;
+}
+.final-key-center::after{
+  inset:-78px;
+  border-color:rgba(255,170,0,.35);
+  animation-delay:.12s;
+}
+
+@keyframes finalKeyOverlayFade{
+  0%{opacity:0}
+  12%{opacity:1}
+  82%{opacity:1}
+  100%{opacity:0}
+}
+@keyframes finalKeyCenterBurst{
+  0%{transform:scale(.35) rotate(-20deg);opacity:0}
+  28%{transform:scale(1.25) rotate(10deg);opacity:1}
+  52%{transform:scale(1.02) rotate(-5deg)}
+  78%{transform:scale(1.12) rotate(0deg);opacity:1}
+  100%{transform:scale(1.04) rotate(0deg);opacity:0}
+}
+@keyframes finalKeyRing{
+  0%{transform:scale(.2);opacity:0}
+  28%{opacity:1}
+  100%{transform:scale(1.7);opacity:0}
+}
+.scene-obj-btn.done{border-color:#4CAF50;background:rgba(10,40,20,.7);color:#90EE90;cursor:default}
+.scene-obj-btn:disabled{opacity:.6}
+.obj-icon-txt{font-size:24px;display:block;margin-bottom:3px}
+.obj-label-txt{font-size:12px;display:block;line-height:1.2}
+.npc-main-btn{
+  position:absolute;bottom:38%;left:50%;transform:translateX(-50%);
+  background:none;border:none;cursor:pointer;pointer-events:all;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));
+  transition:all .3s;animation:npcFloat 3s ease-in-out infinite alternate}
+.npc-main-btn:hover{transform:translateX(-50%) scale(1.08)}
+@keyframes npcFloat{from{transform:translateX(-50%) translateY(-6px)}
+  to{transform:translateX(-50%) translateY(6px)}}
+
+/* PRICE BOARD */
+.price-board{
+  position:absolute;top:8%;right:5%;
+  background:rgba(80,40,10,.85);backdrop-filter:blur(8px);
+  border:2px solid #c8862f;border-radius:12px;
+  padding:12px 18px;color:#f0d070;font-size:15px;
+  box-shadow:var(--shadow);line-height:2;z-index:5;pointer-events:none}
+.price-board h3{font-size:16px;margin-bottom:6px;color:#ffd060;border-bottom:1px solid #c8862f;padding-bottom:6px}
+
+/* DIALOG PANEL */
+.dialog-panel{
+  position:absolute;bottom:0;left:0;right:0;z-index:20;
+  background:rgba(15,5,30,.9);backdrop-filter:blur(20px);
+  border-top:2px solid rgba(240,180,40,.3);
+  padding:26px 18px 12px;
+  min-height:clamp(130px,24vh,190px);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.dialog-panel.bubble-mode{
+  top:7%;
+  right:3%;
+  left:auto;
+  bottom:auto;
+  width:min(560px,42vw);
+  min-height:auto;
+  padding:18px 18px 14px;
+  border:2px solid rgba(240,180,40,.38);
+  border-radius:24px;
+  background:rgba(20,8,40,.76);
+  backdrop-filter:blur(18px);
+  box-shadow:0 22px 45px rgba(0,0,0,.38);
+}
+.dialog-panel.bubble-mode::after{
+  content:'';
+  position:absolute;
+  right:42px;
+  bottom:-16px;
+  width:26px;
+  height:26px;
+  background:rgba(20,8,40,.76);
+  border-right:2px solid rgba(240,180,40,.38);
+  border-bottom:2px solid rgba(240,180,40,.38);
+  transform:rotate(45deg);
+}
+.dialog-panel.bubble-mode .dialog-text{
+  font-size:clamp(15px,1.7vw,20px);
+}
+.dialog-panel.bubble-mode .options-row{
+  justify-content:flex-start;
+}
+.dialog-panel.bubble-mode .feedback-txt{
+  text-align:right;
+}
+.speaker-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.speaker-avatar-txt{font-size:36px;
+  background:rgba(240,180,40,.15);border:2px solid rgba(240,180,40,.4);
+  border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+.speaker-name-txt{color:#f0d070;font-size:15px;font-weight:bold}
+.dialog-text{color:#e8e0d0;font-size:clamp(16px,2.2vw,22px);line-height:1.6;
+  margin-bottom:12px;min-height:24px}
+.options-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.choice-btn{
+  background:rgba(40,20,80,.8);color:#e0d0b0;
+  border:2px solid rgba(200,150,60,.4);border-radius:12px;
+  padding:7px 14px;font-size:clamp(13px,1.7vw,17px);font-family:var(--font-ar);
+  transition:all .2s;min-width:90px;
+  box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.choice-btn:hover:not(:disabled){background:rgba(60,30,120,.9);border-color:#f0d040;
+  transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.choice-btn:disabled{opacity:.6}
+.choice-btn.correct-flash{background:rgba(20,80,30,.9);border-color:#5CB85C;color:#afffaf;
+  animation:correctPop .5s ease}
+.choice-btn.wrong-shake{animation:wrongShake .4s ease;border-color:#c0392b;color:#ff9090}
+@keyframes correctPop{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.feedback-txt{font-size:clamp(14px,1.6vw,17px);margin-top:6px;text-align:center;min-height:20px;transition:all .3s}
+.feedback-txt.good{color:#7fff7f}
+.feedback-txt.bad{color:#ff8080}
+.feedback-txt.hint{color:#ffe080}
+
+/* REPLAY BTN */
+.btn-replay{background:rgba(240,180,40,.15);border:1px solid rgba(240,180,40,.4);
+  color:#f0d070;border-radius:50%;width:32px;height:32px;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:inherit;transition:all .2s}
+.btn-replay:hover{background:rgba(240,180,40,.3)}
+
+/* SOUND TOGGLE BTN */
+.sound-btn{
+  background:rgba(240,180,40,.1);border:1px solid rgba(240,180,40,.3);
+  color:#f0d070;border-radius:50%;width:36px;height:36px;font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;font-family:inherit}
+.sound-btn:hover{background:rgba(240,180,40,.25)}
+.sound-btn.muted{color:#808080;border-color:rgba(128,128,128,.3)}
+
+/* ══════════════════════════════════
+   MODALS
+══════════════════════════════════ */
+.modal{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:1000}
+.modal.visible{display:flex;animation:fadeIn .3s ease}
+.modal-card{
+  background:rgba(20,8,40,.9);backdrop-filter:blur(20px);
+  border:2px solid rgba(240,180,40,.4);border-radius:20px;
+  padding:32px 36px;max-width:min(500px,92vw);width:100%;
+  box-shadow:0 0 60px rgba(120,60,200,.3),var(--shadow);position:relative}
+.modal-title{color:#f0d070;font-size:clamp(20px,3vw,28px);margin-bottom:18px;text-align:center}
+.btn-close{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2);color:#d0d0d0;border-radius:50%;
+  width:36px;height:36px;font-size:20px;cursor:pointer;transition:all .2s}
+.btn-close:hover{background:rgba(255,100,100,.2);color:#fff}
+
+/* RESULT MODAL */
+.result-card{text-align:center}
+.result-icon{font-size:64px;margin-bottom:12px;display:block}
+.result-title-txt{color:#f0d070;font-size:clamp(24px,4vw,36px);margin-bottom:10px}
+.result-msg{color:#c0d0b0;font-size:clamp(16px,2vw,22px);line-height:1.6;margin-bottom:24px}
+.result-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* DICTIONARY & INVENTORY */
+.dict-list{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;
+  padding-right:4px}
+.dict-list::-webkit-scrollbar{width:6px}
+.dict-list::-webkit-scrollbar-thumb{background:rgba(240,180,40,.3);border-radius:3px}
+.word-row{display:flex;justify-content:space-between;align-items:center;
+  background:rgba(255,255,255,.06);border-radius:10px;padding:10px 16px}
+.word-ar{color:#f0d070;font-size:20px}
+.word-tr{color:#b0c0d0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:50vh;overflow-y:auto}
+.chip{background:rgba(240,180,40,.15);border:1px solid rgba(240,180,40,.4);
+  color:#f0d070;border-radius:20px;padding:6px 14px;font-size:15px}
+
+/* SETTINGS */
+.settings-row{display:flex;justify-content:space-between;align-items:center;
+  background:rgba(255,255,255,.05);border-radius:10px;padding:14px 18px;margin-bottom:12px}
+.settings-label{color:#c0d0b0;font-size:17px}
+.toggle-switch{position:relative;width:50px;height:26px}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{
+  position:absolute;inset:0;background:rgba(255,255,255,.15);
+  border-radius:30px;cursor:pointer;transition:.3s}
+.toggle-slider:before{content:'';position:absolute;height:20px;width:20px;
+  left:3px;bottom:3px;background:#888;border-radius:50%;transition:.3s}
+.toggle-switch input:checked+.toggle-slider{background:rgba(240,180,40,.5)}
+.toggle-switch input:checked+.toggle-slider:before{transform:translateX(24px);background:#f0d040}
+.btn-danger{background:rgba(180,40,40,.2);color:#ff8080;
+  border:1px solid rgba(180,40,40,.4);border-radius:12px;
+  padding:10px 20px;font-size:16px;font-family:var(--font-ar);
+  transition:all .2s;width:100%}
+.btn-danger:hover{background:rgba(180,40,40,.4)}
+
+/* UTILS */
+.hidden{display:none!important}
+.ml-auto{margin-right:auto}
+
+/* LOADING SCREEN */
+#loadingScreen{
+  background:linear-gradient(160deg,#0d0720,#1a0a30,#2d1245);
+  align-items:center;justify-content:center;flex-direction:column;gap:24px}
+.loading-moon{font-size:80px;animation:spin 3s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.loading-text{color:#f0d070;font-size:24px;animation:pulse 1.5s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.5}to{opacity:1}}
+
+/* SYSTEM MESSAGE styling */
+.system-speaker{color:#a0c0e0}
+</style>
+</head>
+<body>
+  <audio id="bgmAudio" loop preload="none">
+  <source src="arabian-bgm.mp3" type="audio/mpeg">
+</audio>
+<div class="app-shell">
+
+<!-- LOADING -->
+<section id="loadingScreen" class="screen active">
+  <div class="loading-moon">🌙</div>
+  <p class="loading-text">جاري تحميل المغامرة...</p>
+</section>
+
+<!-- OPENING -->
+<section id="openingScreen" class="screen">
+  <div class="stars-bg" id="starsBg"></div>
+  <div class="moon"></div>
+  
+  <!-- City silhouette SVG -->
+  <div class="city-svg-wrap">
+    <svg viewBox="0 0 1200 350" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+      <defs>
+        <linearGradient id="citySky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="transparent"/>
+          <stop offset="1" stop-color="rgba(20,5,40,0.9)"/>
+        </linearGradient>
+      </defs>
+      <!-- Ground -->
+      <rect x="0" y="280" width="1200" height="70" fill="#1a0a30"/>
+      <!-- Buildings left -->
+      <rect x="0" y="200" width="80" height="80" fill="#2a1245" rx="3"/>
+      <rect x="30" y="170" width="20" height="30" fill="#2a1245"/>
+      <rect x="80" y="180" width="120" height="100" fill="#1e0c38" rx="2"/>
+      <rect x="120" y="150" width="30" height="30" fill="#2a1245"/>
+      <!-- Mosque left -->
+      <rect x="160" y="160" width="160" height="120" fill="#3a1a60" rx="4"/>
+      <ellipse cx="200" cy="160" rx="35" ry="45" fill="#2d1450"/>
+      <ellipse cx="280" cy="160" rx="35" ry="45" fill="#2d1450"/>
+      <line x1="240" y1="115" x2="240" y2="90" stroke="#f0d070" stroke-width="3"/>
+      <polygon points="240,88 236,100 244,100" fill="#f0d070"/>
+      <!-- Buildings center-right -->
+      <rect x="500" y="190" width="200" height="90" fill="#2a1a50" rx="4"/>
+      <ellipse cx="600" cy="190" rx="45" ry="55" fill="#221040"/>
+      <line x1="600" y1="135" x2="600" y2="108" stroke="#f0d070" stroke-width="3"/>
+      <polygon points="600,106 595,118 605,118" fill="#f0d070"/>
+      <!-- Minarets -->
+      <rect x="505" y="150" width="18" height="40" fill="#352060" rx="2"/>
+      <ellipse cx="514" cy="150" rx="10" ry="12" fill="#281850"/>
+      <rect x="677" y="150" width="18" height="40" fill="#352060" rx="2"/>
+      <ellipse cx="686" cy="150" rx="10" ry="12" fill="#281850"/>
+      <!-- Right buildings -->
+      <rect x="850" y="200" width="100" height="80" fill="#1e0c38" rx="2"/>
+      <rect x="920" y="170" width="60" height="110" fill="#2a1245" rx="2"/>
+      <rect x="980" y="210" width="130" height="70" fill="#1a0a30" rx="2"/>
+      <rect x="1060" y="180" width="50" height="100" fill="#221040" rx="2"/>
+      <rect x="1100" y="200" width="100" height="80" fill="#1a0a28" rx="2"/>
+      <!-- Lantern lights -->
+      <circle cx="200" cy="210" r="4" fill="#f0d060" opacity="0.8"/>
+      <circle cx="350" cy="220" r="3" fill="#f0a020" opacity="0.6"/>
+      <circle cx="600" cy="230" r="5" fill="#f0d060" opacity="0.7"/>
+      <circle cx="920" cy="215" r="3" fill="#f0a020" opacity="0.6"/>
+      <!-- Sky gradient overlay -->
+      <rect x="0" y="0" width="1200" height="350" fill="url(#citySky)"/>
+    </svg>
+  </div>
+
+  <!-- Lanterns -->
+  <div class="lantern-row" style="position:relative;z-index:10">
+    <svg class="lantern-svg" width="50" height="80" viewBox="0 0 50 80">
+      <line x1="25" y1="0" x2="25" y2="12" stroke="#c8862f" stroke-width="2"/>
+      <ellipse cx="25" cy="16" rx="8" ry="5" fill="#a06020"/>
+      <rect x="12" y="16" width="26" height="40" rx="8" fill="#e8900a" opacity=".9"/>
+      <rect x="14" y="18" width="22" height="36" rx="7" fill="#f0d060" opacity=".5"/>
+      <line x1="12" y1="25" x2="38" y2="25" stroke="#a06020" stroke-width="1.5"/>
+      <line x1="12" y1="36" x2="38" y2="36" stroke="#a06020" stroke-width="1.5"/>
+      <line x1="12" y1="47" x2="38" y2="47" stroke="#a06020" stroke-width="1.5"/>
+      <ellipse cx="25" cy="56" rx="8" ry="4" fill="#a06020"/>
+      <line x1="25" y1="60" x2="22" y2="75" stroke="#c8862f" stroke-width="1.5"/>
+      <line x1="25" y1="60" x2="28" y2="75" stroke="#c8862f" stroke-width="1.5"/>
+    </svg>
+    <svg class="lantern-svg" width="60" height="90" viewBox="0 0 60 90" style="margin-top:-10px">
+      <line x1="30" y1="0" x2="30" y2="14" stroke="#c8862f" stroke-width="2.5"/>
+      <ellipse cx="30" cy="19" rx="10" ry="6" fill="#a06020"/>
+      <rect x="14" y="19" width="32" height="50" rx="10" fill="#c06010" opacity=".9"/>
+      <rect x="16" y="21" width="28" height="46" rx="9" fill="#f0d060" opacity=".45"/>
+      <line x1="14" y1="30" x2="46" y2="30" stroke="#a06020" stroke-width="1.5"/>
+      <line x1="14" y1="44" x2="46" y2="44" stroke="#a06020" stroke-width="1.5"/>
+      <line x1="14" y1="58" x2="46" y2="58" stroke="#a06020" stroke-width="1.5"/>
+      <ellipse cx="30" cy="69" rx="10" ry="5" fill="#a06020"/>
+      <line x1="30" y1="74" x2="26" y2="88" stroke="#c8862f" stroke-width="2"/>
+      <line x1="30" y1="74" x2="34" y2="88" stroke="#c8862f" stroke-width="2"/>
+    </svg>
+    <svg class="lantern-svg" width="50" height="80" viewBox="0 0 50 80">
+      <line x1="25" y1="0" x2="25" y2="12" stroke="#c8862f" stroke-width="2"/>
+      <ellipse cx="25" cy="16" rx="8" ry="5" fill="#a06020"/>
+      <rect x="12" y="16" width="26" height="40" rx="8" fill="#d08020" opacity=".9"/>
+      <rect x="14" y="18" width="22" height="36" rx="7" fill="#f0e080" opacity=".45"/>
+      <line x1="12" y1="25" x2="38" y2="25" stroke="#a06020" stroke-width="1.5"/>
+      <line x1="12" y1="36" x2="38" y2="36" stroke="#a06020" stroke-width="1.5"/>
+      <line x1="12" y1="47" x2="38" y2="47" stroke="#a06020" stroke-width="1.5"/>
+      <ellipse cx="25" cy="56" rx="8" ry="4" fill="#a06020"/>
+      <line x1="25" y1="60" x2="22" y2="75" stroke="#c8862f" stroke-width="1.5"/>
+      <line x1="25" y1="60" x2="28" y2="75" stroke="#c8862f" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <div class="hero-card">
+    <p class="game-eyebrow">مدينة المعرفة</p>
+    <h1 class="game-title">مغامرة في المدينة العربية</h1>
+    <p class="game-subtitle">تعلم اللغة العربية بالحوار والاكتشاف</p>
+    <div class="hero-buttons">
+      <button class="btn-primary" id="startBtn">ابدأ اللعبة</button>
+      <button class="btn-secondary" onclick="openModal('guideModal')">دليل اللعبة</button>
+      <button class="btn-ghost" onclick="openModal('settingsModal')">الإعدادات</button>
+    </div>
+  </div>
+</section>
+
+<!-- CHARACTER SELECT -->
+<section id="characterScreen" class="screen">
+  <h2 class="char-title" style="position:relative;z-index:1">اختر شخصيتك</h2>
+  <div class="char-grid" style="position:relative;z-index:1">
+    <div class="char-card" data-character="aisha" onclick="selectCharacter('aisha')">
+      <img class="char-avatar-big" src="img/cewe.jpeg" alt="عائشة"/>
+      <h3 class="char-name">عائشة</h3>
+      <p class="char-desc">طالبة ذكية تحب الاكتشاف</p>
+      <button class="btn-primary">اختيار</button>
+    </div>
+    <div class="char-card" data-character="zayd" onclick="selectCharacter('zayd')">
+      <img class="char-avatar-big" src="img/cowo.jpeg" alt="زيد"/>
+      <h3 class="char-name">زيد</h3>
+      <p class="char-desc">مسافر شجاع يساعد أهل المدينة</p>
+      <button class="btn-primary">اختيار</button>
+    </div>
+  </div>
+  <button class="btn-back" onclick="showScreen('openingScreen')" style="position:relative;z-index:1">↩ رجوع</button>
+  <!-- Stars -->
+  <div class="stars-bg" id="starsBg2"></div>
+</section>
+
+<!-- MAP SCREEN -->
+<section id="mapScreen" class="screen">
+  <!-- Animated sky SVG background -->
+  <svg class="map-bg-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="mapSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0d1f3c"/>
+        <stop offset="0.45" stop-color="#2d4a7a"/>
+        <stop offset="0.7" stop-color="#c87832"/>
+        <stop offset="1" stop-color="#8b4513"/>
+      </linearGradient>
+      <radialGradient id="mapSun" cx="75%" cy="55%" r="15%">
+        <stop offset="0" stop-color="#ffdd80" stop-opacity="0.9"/>
+        <stop offset="0.4" stop-color="#f0a020" stop-opacity="0.5"/>
+        <stop offset="1" stop-color="transparent"/>
+      </radialGradient>
+    </defs>
+    <rect fill="url(#mapSky)" width="1200" height="700"/>
+    <ellipse cx="900" cy="380" rx="200" ry="160" fill="url(#mapSun)"/>
+    <!-- Desert dunes -->
+    <ellipse cx="200" cy="680" rx="350" ry="120" fill="#8b4513" opacity=".7"/>
+    <ellipse cx="700" cy="700" rx="500" ry="140" fill="#a05a1a" opacity=".6"/>
+    <ellipse cx="1100" cy="680" rx="300" ry="100" fill="#8b4513" opacity=".7"/>
+    <ellipse cx="0" cy="690" rx="200" ry="80" fill="#6b3510" opacity=".7"/>
+    <!-- Palm trees -->
+    <line x1="120" y1="600" x2="120" y2="500" stroke="#5a3010" stroke-width="8"/>
+    <ellipse cx="110" cy="500" rx="30" ry="15" fill="#2d6b20" transform="rotate(-20 110 500)"/>
+    <ellipse cx="130" cy="495" rx="30" ry="15" fill="#2d6b20" transform="rotate(20 130 495)"/>
+    <ellipse cx="120" cy="490" rx="25" ry="12" fill="#3d8a2a" transform="rotate(5 120 490)"/>
+    <!-- Camel silhouette -->
+    <ellipse cx="350" cy="620" rx="55" ry="28" fill="#6b3510" opacity=".8"/>
+    <rect x="370" y="594" width="12" height="26" fill="#6b3510" opacity=".8" rx="4"/>
+    <rect x="396" y="600" width="10" height="22" fill="#6b3510" opacity=".8" rx="4"/>
+    <circle cx="416" cy="592" r="14" fill="#6b3510" opacity=".8"/>
+    <line x1="416" y1="578" x2="418" y2="562" stroke="#5a2a08" stroke-width="4"/>
+    <ellipse cx="346" cy="618" rx="10" ry="16" fill="#6b3510" opacity=".8" rx="3"/>
+    <ellipse cx="362" cy="622" rx="10" ry="16" fill="#6b3510" opacity=".8" rx="3"/>
+    <!-- Stars -->
+    <circle cx="100" cy="80" r="2" fill="#fff" opacity=".9"/>
+    <circle cx="250" cy="50" r="1.5" fill="#fff" opacity=".7"/>
+    <circle cx="400" cy="100" r="2" fill="#fff" opacity=".8"/>
+    <circle cx="600" cy="60" r="1.5" fill="#fff" opacity=".6"/>
+    <circle cx="750" cy="90" r="2" fill="#fff" opacity=".9"/>
+    <circle cx="900" cy="40" r="1.5" fill="#fff" opacity=".7"/>
+    <circle cx="1050" cy="75" r="2" fill="#fff" opacity=".8"/>
+    <circle cx="1150" cy="110" r="1.5" fill="#fff" opacity=".6"/>
+    <!-- Road path -->
+    <path d="M160 570 C250 500 120 420 295 385 C470 348 370 245 535 225 C700 202 615 114 820 90" 
+      fill="none" stroke="#c8a060" stroke-width="22" stroke-linecap="round" opacity=".4"/>
+    <path d="M160 570 C250 500 120 420 295 385 C470 348 370 245 535 225 C700 202 615 114 820 90" 
+      fill="none" stroke="#f0d090" stroke-width="6" stroke-linecap="round" stroke-dasharray="22 16" opacity=".65"/>
+  </svg>
+
+  <!-- HUD -->
+  <div class="map-hud">
+    <div class="hud-profile">
+      <img class="hud-avatar-text" id="hudAvatar" src="img/cewe.jpeg" alt="عائشة"/>
+      <strong class="hud-char-name" id="hudName">عائشة</strong>
+    </div>
+    <div class="hud-stats">
+      <span class="hud-stat">⭐ <b id="scoreText">٠</b></span>
+      <span class="hud-stat">🪙 <b id="coinText">٠</b></span>
+      <span class="hud-stat" id="mapHearts">❤️❤️❤️❤️❤️</span>
+    </div>
+    <div class="hud-actions">
+      <button class="btn-mini" onclick="openModal('inventoryModal')">الحقيبة</button>
+      <button class="btn-mini" onclick="openModal('dictionaryModal')">القاموس</button>
+      <button class="btn-mini" onclick="openModal('settingsModal')">⚙</button>
+      <button class="sound-btn" id="soundBtn" onclick="toggleSound()" title="صوت">🔊</button>
+    </div>
+  </div>
+
+  <!-- World map -->
+  <div class="map-world">
+    <div id="mapNodes" class="map-nodes"></div>
+    <div class="player-token" id="playerToken"><img src="img/cewe.jpeg" alt="عائشة"/></div>
+  </div>
+</section>
+
+<!-- LEVEL SCREEN -->
+<section id="levelScreen" class="screen">
+  <!-- Level HUD -->
+  <div class="level-hud">
+    <button class="btn-back-map" id="backToMapBtn">↩ الخريطة</button>
+    <div class="hud-profile">
+      <img class="hud-avatar-text" id="levelAvatar" src="img/cewe.jpeg" alt="عائشة"/>
+      <strong class="hud-char-name" id="levelPlace">السوق</strong>
+    </div>
+    <div class="hud-stats ml-auto">
+      <span class="level-stat">❤️ <b id="lifeCount">٥</b></span>
+      <span class="level-stat">⭐ <b id="levelScoreText">٠</b></span>
+      <span class="level-stat">🪙 <b id="levelCoinText">٠</b></span>
+    </div>
+    <div class="progress-pill"><span id="taskProgress">٠ / ٥</span></div>
+    <button class="sound-btn" id="levelSoundBtn" onclick="toggleSound()" title="صوت">🔊</button>
+    <button class="btn-mini" onclick="openModal('dictionaryModal')">القاموس</button>
+  </div>
+
+  <!-- Scene -->
+  <div class="level-scene" id="levelScene">
+    <!-- Environment background (SVG injected here) -->
+    <div id="envBg" class="env-bg"></div>
+    <!-- Environment SVG art layer -->
+    <svg id="envSvg" class="scene-svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
+    <!-- Interactive elements layer -->
+    <div class="interactive-layer" id="interactiveLayer"></div>
+    <div class="price-board hidden" id="priceBoard" style="text-align: center;">
+      <h3>لوحة الاسعار</h3>
+      <div>تمر عادي = ٥</div>
+      <div>تمر جيد = ١٠</div>
+      <div>تمر فاخر = ٢٠</div>
+    </div>
+    <!-- Dialog Panel -->
+    <div class="dialog-panel" id="dialogPanel">
+      <div class="speaker-row">
+        <div class="speaker-avatar-txt" id="speakerAvatar">👳‍♂️</div>
+        <div>
+          <div class="speaker-name-txt" id="speakerName">أبو سعيد</div>
+        </div>
+        <button class="btn-replay" id="replayBtn" title="إعادة الصوت" onclick="replayAudio()">🔊</button>
+      </div>
+      <p class="dialog-text" id="dialogText">صباح الخير يا مسافر</p>
+      <div class="options-row" id="optionsBox"></div>
+      <p class="feedback-txt" id="feedbackText"></p>
+    </div>
+  </div>
+</section>
+
+</div><!-- app-shell -->
+
+<!-- MODALS -->
+<div class="modal" id="guideModal">
+  <div class="modal-card">
+    <button class="btn-close" onclick="closeModals()">×</button>
+    <h2 class="modal-title">دليل اللعبة</h2>
+    <p style="color:#c0d0b0;line-height:1.8;font-size:17px">
+      اقرأ الحوار، تحدث مع الشخصيات، واختر الجواب الصحيح.<br>
+      لديك خمسة قلوب في كل مرحلة.<br>
+      اجمع العناصر وابن قاموسك العربي.
+    </p>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-card">
+    <button class="btn-close" onclick="closeModals()">×</button>
+    <h2 class="modal-title">الإعدادات</h2>
+    <div class="settings-row">
+      <span class="settings-label">الأصوات</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="soundToggle" checked onchange="onSoundToggle(this)"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <button class="btn-danger" id="resetProgressBtn" onclick="resetProgress()">إعادة البدء</button>
+  </div>
+</div>
+
+<div class="modal" id="inventoryModal">
+  <div class="modal-card">
+    <button class="btn-close" onclick="closeModals()">×</button>
+    <h2 class="modal-title">الحقيبة</h2>
+    <div class="chips" id="inventoryList"></div>
+  </div>
+</div>
+
+<div class="modal" id="dictionaryModal">
+  <div class="modal-card">
+    <button class="btn-close" onclick="closeModals()">×</button>
+    <h2 class="modal-title">القاموس</h2>
+    <div class="dict-list" id="dictionaryList"></div>
+  </div>
+</div>
+
+<div class="modal" id="resultModal">
+  <div class="modal-card result-card">
+    <span class="result-icon" id="resultIcon">🌟</span>
+    <h2 class="result-title-txt" id="resultTitle">أحسنت!</h2>
+    <p class="result-msg" id="resultMessage">انتهت المرحلة.</p>
+    <div class="result-actions">
+      <button class="btn-primary" id="continueBtn">المتابعة</button>
+      <button class="btn-secondary" id="retryBtn">إعادة المرحلة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════════════ */
+const arabicDigits = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const toAr = v => String(v).replace(/\d/g, d => arabicDigits[d]);
+
+/* Strip harakat */
+function stripHarakat(text){
+  return text.replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+}
+
+const dictionarySeed=[
+  {ar:'السوق',tr:'pasar',id:'suq'},
+  {ar:'مدينة',tr:'kota',id:'madinah'}
+];
+
+const defaultState={
+  character:'aisha',score:0,coins:0,
+  unlockedLevel:0,completedLevels:[],
+  inventory:[],dictionary:[...dictionarySeed],sound:true
+};
+
+let state=loadState();
+let currentLevelIndex=0;
+let currentLives=5;
+let completedTasks=new Set();
+let activeTask=null;
+let audioCtx=null;
+let currentUtterance=null;
+let currentDialogText='';
+
+const characters={
+  aisha:{name:'عائشة',avatar:'🧕',avatarSrc:'img/cewe.jpeg'},
+  zayd:{name:'زيد',avatar:'👳‍♂️',avatarSrc:'img/cowo.jpeg'}
+};
+
+/* Strip harakat from all level text */
+const levels=[
+  {
+    id:'market',place:'السوق العربي',title:'مهمة السوق',
+    icon:'🛍️',short:'الطعام والأعداد',envClass:'env-market',
+    node:{left:14,top:72},player:{left:19,top:74},
+    speaker:{name:'ابو سعيد',avatar:'👳‍♂️'},board:true,
+    intro:{
+      id:'market-intro',
+      speaker:{name:'ابو سعيد',avatar:'👳‍♂️'},
+      text:'صباح الخير يا مسافر، اهلا بك في السوق.',
+      options:[
+        {text:'صباح النور',correct:true},
+        {text:'مع السلامة',correct:false},
+        {text:'شكرا',correct:false}
+      ],
+      words:[{ar:'صباح الخير',tr:'selamat pagi'},{ar:'صباح النور',tr:'jawaban selamat pagi'}]
+    },
+    objects:[
+      {id:'dates',icon:'🍯',label:'دكان التمر',left:68,top:38},
+      {id:'bread',icon:'🍞',label:'دكان الخبز',left:42,top:25},
+      {id:'spices',icon:'🌶️',label:'دكان التوابل',left:18,top:36},
+      {id:'drinks',icon:'🏺',label:'دكان الشراب',left:35,top:58}
+    ],
+    tasks:[
+      {
+        id:'dates',speaker:{name:'بائع التمر',avatar:'👳‍♂️'},
+        text:'انظر الى لوحة الاسعار. بكم هذا التمر الجيد؟',
+        options:[{text:'خمسة',correct:false},{text:'عشرة',correct:true},{text:'عشرون',correct:false}],
+        item:'تمر جيد',
+        words:[{ar:'تمر',tr:'kurma'},{ar:'عشرة',tr:'sepuluh'}],
+        hint:'ابحث في لوحة الاسعار: تمر جيد = ١٠'
+      },
+      {
+        id:'bread',speaker:{name:'بائع الخبز',avatar:'🧑‍🍳'},
+        text:'اريد خبزا. ما الرد المناسب؟',
+        options:[{text:'تفضل',correct:true},{text:'لا اعرف',correct:false},{text:'اين المسجد؟',correct:false}],
+        item:'خبز',
+        words:[{ar:'خبز',tr:'roti'},{ar:'تفضل',tr:'silakan'}],
+        hint:'اذا طلب الشخص شيئا، فقل: تفضل.'
+      },
+      {
+        id:'spices',speaker:{name:'بائع التوابل',avatar:'🧔'},
+        text:'هذا التابل حار جدا. اي تابل هو؟',
+        options:[{text:'فلفل',correct:true},{text:'ملح',correct:false},{text:'قرفة',correct:false}],
+        item:'فلفل',
+        words:[{ar:'فلفل',tr:'lada'},{ar:'حار',tr:'pedas'}],
+        hint:'الشيء الحار غالبا هو الفلفل.'
+      },
+      {
+        id:'drinks',speaker:{name:'بائع الشراب',avatar:'🧑‍🦱'},
+        text:'الرحلة طويلة. هل تريد ماء ام حليبا؟',
+        options:[{text:'ماء',correct:true},{text:'حليب',correct:false},{text:'قلم',correct:false}],
+        item:'ماء',
+        words:[{ar:'ماء',tr:'air'},{ar:'حليب',tr:'susu'}],
+        hint:'للسفر الطويل نحتاج الى الماء.'
+      }
+    ],
+    completeText:'احسنت! فتح طريق الصحراء.'
+  },
+  // {
+  //   id:'oasis',place:'الصحراء والواحة',title:'طريق الواحة',
+  //   icon:'🏜️',short:'الاتجاهات والطبيعة',envClass:'env-oasis',
+  //   node:{left:29,top:48},player:{left:35,top:50},
+  //   speaker:{name:'المسافر',avatar:'🐪'},
+  //   intro:{
+  //     id:'oasis-intro',
+  //     speaker:{name:'المسافر',avatar:'🐪'},
+  //     text:'اهلا في الصحراء. اقرا الاشارات قبل ان تختار الطريق.',
+  //     options:[{text:'حسنا',correct:true},{text:'لا اريد',correct:false},{text:'نائم',correct:false}],
+  //     words:[{ar:'الصحراء',tr:'gurun'},{ar:'الواحة',tr:'oasis'}]
+  //   },
+  //   objects:[
+  //     {id:'right',icon:'👉',label:'اليمين',left:65,top:40},
+  //     {id:'water',icon:'💧',label:'الماء',left:20,top:50},
+  //     {id:'camel',icon:'🐪',label:'الجمل',left:44,top:22}
+  //   ],
+  //   tasks:[
+  //     {
+  //       id:'right',speaker:{name:'لوحة الطريق',avatar:'🪧'},
+  //       text:'الاشارة تقول: اذهب الى اليمين. اين تذهب؟',
+  //       options:[{text:'الى اليمين',correct:true},{text:'الى اليسار',correct:false},{text:'الى الخلف',correct:false}],
+  //       item:'خريطة صغيرة',
+  //       words:[{ar:'اليمين',tr:'kanan'},{ar:'اليسار',tr:'kiri'}],
+  //       hint:'اليمين يعني الجهة اليمنى.'
+  //     },
+  //     {
+  //       id:'water',speaker:{name:'العطشان',avatar:'🧕'},
+  //       text:'انا عطشان. ماذا احتاج؟',
+  //       options:[{text:'ماء',correct:true},{text:'رمل',correct:false},{text:'كتاب',correct:false}],
+  //       item:'قارورة ماء',
+  //       words:[{ar:'عطشان',tr:'haus'},{ar:'رمل',tr:'pasir'}],
+  //       hint:'من كان عطشان يحتاج الى الماء.'
+  //     },
+  //     {
+  //       id:'camel',speaker:{name:'المسافر',avatar:'🐪'},
+  //       text:'اي حيوان يساعدنا في الصحراء؟',
+  //       options:[{text:'جمل',correct:true},{text:'سمك',correct:false},{text:'طائر',correct:false}],
+  //       item:'دليل القافلة',
+  //       words:[{ar:'جمل',tr:'unta'},{ar:'قافلة',tr:'kafilah'}],
+  //       hint:'الجمل يسمى سفينة الصحراء.'
+  //     }
+  //   ],
+  //   completeText:'ممتاز! ظهر طريق المسجد.'
+  // },
+  {
+    id:'masjid',place:'المسجد النبوي',title:'آداب المسجد',
+    icon:'🕌',short:'العبادة والآداب',envClass:'env-masjid',
+    node:{left: 29, top: 48},player:{left: 33, top: 54},
+    speaker:{name:'المرشد',avatar:'👳‍♂️'},
+    intro:{
+      id:'masjid-intro',
+      speaker:{name:'المرشد',avatar:'👳‍♂️'},
+      text:'اهلا بك في المسجد. هنا نتعلم الادب والاشياء.',
+      options:[{text:'ادخل بهدوء',correct:true},{text:'اركض في الداخل',correct:false},{text:'اصرخ',correct:false}],
+      words:[{ar:'المسجد',tr:'masjid'},{ar:'الهدوء',tr:'ketenangan'}]
+    },
+    objects:[
+      {id:'rug',icon:'🧎',label:'السجادة',left:63,top:48},
+      {id:'minbar',icon:'🪵',label:'المنبر',left:25,top:32},
+      {id:'wudu',icon:'💦',label:'الوضوء',left:44,top:18}
+    ],
+    tasks:[
+      {
+        id:'rug',speaker:{name:'المرشد',avatar:'👳‍♂️'},
+        text:'اين نصلي؟ اختر الشيء المناسب.',
+        options:[{text:'السجادة',correct:true},{text:'السوق',correct:false},{text:'الفلفل',correct:false}],
+        item:'سجادة',
+        words:[{ar:'سجادة',tr:'sajadah'},{ar:'نصلي',tr:'kami salat'}],
+        hint:'نستعمل السجادة للصلاة.'
+      },
+      {
+        id:'minbar',speaker:{name:'المرشد',avatar:'👳‍♂️'},
+        text:'ما اسم المكان الذي يقف عليه الخطيب؟',
+        options:[{text:'المنبر',correct:true},{text:'الواحة',correct:false},{text:'الحقيبة',correct:false}],
+        item:'مفتاح المسجد',
+        words:[{ar:'منبر',tr:'mimbar'},{ar:'الخطيب',tr:'khatib'}],
+        hint:'الخطيب يقف على المنبر.'
+      },
+      {
+        id:'wudu',speaker:{name:'المرشد',avatar:'💦'},
+        text:'ما الخطوة الاولى قبل الصلاة؟',
+        options:[{text:'الوضوء',correct:true},{text:'الشراء',correct:false},{text:'النوم',correct:false}],
+        item:'قطرة طهارة',
+        words:[{ar:'وضوء',tr:'wudu'},{ar:'طهارة',tr:'kesucian'}],
+        hint:'قبل الصلاة نتوضأ.'
+      }
+    ],
+    completeText:'بارك الله فيك! فتحت مكتبة بغداد.'
+  },
+  {
+    id:'library',place:'مكتبة بغداد',title:'بيت الحكمة',
+    icon:'📚',short:'العلماء والقراءة',envClass:'env-library',
+    node:{left: 45, top: 25},player:{left: 49, top: 31},
+    speaker:{name:'العالم',avatar:'🧑‍🏫'},
+    intro:{
+      id:'library-intro',
+      speaker:{name:'العالم',avatar:'🧑‍🏫'},
+      text:'مرحبا في بيت الحكمة. اقرا القرائن وافتح الرفوف.',
+      options:[{text:'احب القراءة',correct:true},{text:'اكره العلم',correct:false},{text:'انام الان',correct:false}],
+      words:[{ar:'مكتبة',tr:'perpustakaan'},{ar:'الحكمة',tr:'kebijaksanaan'}]
+    },
+    objects:[
+      {id:'khwarizmi',icon:'🧮',label:'العالم',left:58,top:28},
+      {id:'manuscript',icon:'📜',label:'المخطوط',left:26,top:52},
+      {id:'shelf',icon:'📚',label:'الرف',left:40,top:16}
+    ],
+    tasks:[
+      {
+        id:'khwarizmi',speaker:{name:'العالم',avatar:'🧑‍🏫'},
+        text:'انا عالم الجبر والحساب. من انا؟',
+        options:[{text:'الخوارزمي',correct:true},{text:'بائع الخبز',correct:false},{text:'المسافر',correct:false}],
+        item:'رمز الجبر',
+        words:[{ar:'الجبر',tr:'aljabar'},{ar:'الخوارزمي',tr:'Al-Khwarizmi'}],
+        hint:'الخوارزمي مشهور بالجبر.'
+      },
+      {
+        id:'manuscript',speaker:{name:'امين المكتبة',avatar:'📜'},
+        text:'المخطوط القديم فوق الطاولة. ماذا تاخذ؟',
+        options:[{text:'المخطوط',correct:true},{text:'الكرة',correct:false},{text:'الرمل',correct:false}],
+        item:'مخطوط قديم',
+        words:[{ar:'مخطوط',tr:'manuskrip'},{ar:'قديم',tr:'lama/kuno'}],
+        hint:'المخطوط هو الورق القديم المكتوب.'
+      },
+      {
+        id:'shelf',speaker:{name:'امين المكتبة',avatar:'📚'},
+        text:'افتح الرف الثالث. اي رف تختار؟',
+        options:[{text:'الرف الثالث',correct:true},{text:'الرف الاول',correct:false},{text:'الباب الكبير',correct:false}],
+        item:'كتاب الحكمة',
+        words:[{ar:'الرف',tr:'rak'},{ar:'الثالث',tr:'ketiga'}],
+        hint:'الثالث يعني الرقم ٣.'
+      }
+    ],
+    completeText:'رائع! بقي المتحف الاخير.'
+  },
+  {
+    id:'museum',place:'متحف العباسيين',title:'الغرفة الاخيرة',
+    icon:'🏺',short:'التاريخ والاثر',envClass:'env-museum',
+    node:{left: 59, top:15},player:{left:63, top:21},
+    speaker:{name:'حارس المتحف',avatar:'🗝️'},
+    intro:{
+      id:'museum-intro',
+      speaker:{name:'حارس المتحف',avatar:'🗝️'},
+      text:'هذه الغرفة الاخيرة. استعمل كل ما تعلمت.',
+      options:[{text:'انا مستعد',correct:true},{text:'اغلق الباب',correct:false},{text:'ارجع الى النوم',correct:false}],
+      words:[{ar:'متحف',tr:'museum'},{ar:'اثر',tr:'artefak'}]
+    },
+    objects:[
+      {id:'artifact',icon:'🏺',label:'الاثر',left:58,top:45},
+      {id:'timeline',icon:'🕰️',label:'الخط الزمني',left:22,top:38},
+      {id:'chamber',icon:'🚪',label:'الغرفة',left:40,top:16}
+    ],
+    tasks:[
+      {
+        id:'artifact',speaker:{name:'حارس المتحف',avatar:'🗝️'},
+        text:'هذا الاثر من عصر من؟',
+        options:[{text:'العباسيين',correct:true},{text:'بائع التمر',correct:false},{text:'رحلة الصحراء',correct:false}],
+        item:'اثر عباسي',
+        words:[{ar:'العباسيون',tr:'Abbasiyah'},{ar:'عصر',tr:'masa/era'}],
+        hint:'اسم المتحف يدل على العباسيين.'
+      },
+      {
+        id:'timeline',speaker:{name:'لوحة الزمن',avatar:'🕰️'},
+        text:'ما معنى كلمة قديم؟',
+        options:[{text:'من زمن بعيد',correct:true},{text:'جديد جدا',correct:false},{text:'حار جدا',correct:false}],
+        item:'مفتاح الزمن',
+        words:[{ar:'زمن',tr:'waktu'},{ar:'بعيد',tr:'jauh'}],
+        hint:'قديم عكس جديد.'
+      },
+      {
+        id:'chamber',speaker:{name:'الباب القديم',avatar:'🚪'},
+        text:'لفتح الغرفة قل كلمة النجاح.',
+        options:[{text:'احسنت',correct:true},{text:'خطا',correct:false},{text:'جائع',correct:false}],
+        item:'نور المعرفة',
+        words:[{ar:'احسنت',tr:'bagus sekali'},{ar:'المعرفة',tr:'pengetahuan'}],
+        hint:'كلمة المدح هي: احسنت.'
+      }
+    ],
+    completeText:'فزت! اصبحت رحال المعرفة.'
+  }
+];
+
+/* ════════════════════════════════════════════════════
+   ENVIRONMENT SVGs
+════════════════════════════════════════════════════ */
+const envSvgs = {
+  market: `
+    <!-- SKY & SUN -->
+    <defs>
+      <radialGradient id="mktSun" cx="30%" cy="25%" r="20%"><stop offset="0" stop-color="#fff8dc" stop-opacity=".9"/><stop offset="1" stop-color="transparent"/></radialGradient>
+      <linearGradient id="mktFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c87832"/><stop offset="1" stop-color="#8b4513"/></linearGradient>
+    </defs>
+    <ellipse cx="360" cy="150" rx="280" ry="200" fill="url(#mktSun)"/>
+    <!-- GROUND -->
+    <rect x="0" y="420" width="1200" height="180" fill="url(#mktFloor)"/>
+    <!-- STONE PAVING -->
+    <rect x="0" y="415" width="1200" height="12" fill="#a06830" rx="2"/>
+    <line x1="0" y1="440" x2="1200" y2="440" stroke="#b07840" stroke-width="2" opacity=".4"/>
+    <line x1="0" y1="465" x2="1200" y2="465" stroke="#b07840" stroke-width="2" opacity=".3"/>
+    <!-- VERTICAL LINES ON FLOOR (TILES) -->
+    <line x1="100" y1="415" x2="100" y2="600" stroke="#b07840" stroke-width="1.5" opacity=".25"/>
+    <line x1="200" y1="415" x2="200" y2="600" stroke="#b07840" stroke-width="1.5" opacity=".25"/>
+    <line x1="350" y1="415" x2="350" y2="600" stroke="#b07840" stroke-width="1.5" opacity=".25"/>
+    <line x1="500" y1="415" x2="500" y2="600" stroke="#b07840" stroke-width="1.5" opacity=".25"/>
+    <line x1="650" y1="415" x2="650" y2="600" stroke="#b07840" stroke-width="1.5" opacity=".25"/>
+    <line x1="800" y1="415" x2="800" y2="600" stroke="#b07840" stroke-width="1.5" opacity=".25"/>
+    <line x1="950" y1="415" x2="950" y2="600" stroke="#b07840" stroke-width="1.5" opacity=".25"/>
+    <line x1="1100" y1="415" x2="1100" y2="600" stroke="#b07840" stroke-width="1.5" opacity=".25"/>
+    <!-- AWNINGS/CANOPIES (colorful fabric) -->
+    <polygon points="0,160 280,130 280,180 0,210" fill="#c0392b" opacity=".9"/>
+    <polygon points="280,130 560,100 560,155 280,180" fill="#e67e22" opacity=".9"/>
+    <polygon points="560,100 840,130 840,175 560,155" fill="#2980b9" opacity=".9"/>
+    <polygon points="840,130 1200,150 1200,200 840,175" fill="#8e44ad" opacity=".9"/>
+    <!-- AWNING FRINGES -->
+    <path d="M0,210 L20,225 L40,210 L60,225 L80,210 L100,225 L120,210 L140,225 L160,210 L180,225 L200,210 L220,225 L240,210 L260,225 L280,210" stroke="#f0d060" stroke-width="2" fill="none"/>
+    <path d="M280,180 L310,196 L340,180 L370,196 L400,180 L430,196 L460,180 L490,196 L520,180 L550,196 L560,180" stroke="#f0d060" stroke-width="2" fill="none"/>
+    <path d="M560,155 L590,170 L620,155 L650,170 L680,155 L710,170 L740,155 L770,170 L800,155 L830,170 L840,155" stroke="#f0d060" stroke-width="2" fill="none"/>
+    <!-- SHOPS BACK ROW -->
+    <rect x="30" y="240" width="200" height="180" fill="#d4944a" rx="8"/>
+    <rect x="50" y="260" width="160" height="80" fill="#f0c870" rx="4" opacity=".6"/>
+    <rect x="60" y="270" width="140" height="60" fill="#e8b850" rx="3" opacity=".5"/>
+    <!-- SHOP ARCH LEFT -->
+    <path d="M55,320 Q130,265 205,320" fill="#c07030" stroke="#a06020" stroke-width="2"/>
+    <!-- DATES SHOP -->
+    <rect x="260" y="220" width="220" height="200" fill="#c87832" rx="8"/>
+    <rect x="280" y="240" width="180" height="90" fill="#e8a040" rx="4" opacity=".7"/>
+    <path d="M275,320 Q370,265 465,320" fill="#a06020" stroke="#804010" stroke-width="2"/>
+    <!-- DATE BINS (curved shelves) -->
+    <ellipse cx="310" cy="360" rx="30" ry="15" fill="#5a2a00"/>
+    <ellipse cx="360" cy="355" rx="30" ry="15" fill="#6a3a10"/>
+    <ellipse cx="410" cy="360" rx="30" ry="15" fill="#4a2000"/>
+    <!-- dates color fill -->
+    <ellipse cx="310" cy="355" rx="25" ry="10" fill="#8b4513" opacity=".8"/>
+    <ellipse cx="360" cy="350" rx="25" ry="10" fill="#6b3010" opacity=".8"/>
+    <ellipse cx="410" cy="355" rx="25" ry="10" fill="#8b4010" opacity=".8"/>
+    <!-- SPICE SHOP -->
+    <rect x="700" y="230" width="200" height="190" fill="#d49030" rx="8"/>
+    <rect x="718" y="250" width="165" height="80" fill="#e8a848" rx="4" opacity=".7"/>
+    <path d="M715,325 Q800,270 895,325" fill="#b07020" stroke="#906010" stroke-width="2"/>
+    <!-- Spice piles -->
+    <ellipse cx="740" cy="370" rx="28" ry="12" fill="#c0392b"/>
+    <ellipse cx="785" cy="365" rx="28" ry="12" fill="#e67e22"/>
+    <ellipse cx="830" cy="370" rx="28" ry="12" fill="#f1c40f"/>
+    <ellipse cx="875" cy="365" rx="28" ry="12" fill="#27ae60"/>
+    <!-- DRINKS SHOP -->
+    <rect x="950" y="240" width="220" height="185" fill="#c87832" rx="8"/>
+    <rect x="970" y="258" width="180" height="80" fill="#e8b048" rx="4" opacity=".65"/>
+    <path d="M965,330 Q1060,278 1155,330" fill="#a06020" stroke="#805010" stroke-width="2"/>
+    <!-- jugs -->
+    <ellipse cx="995" cy="380" rx="22" ry="28" fill="#8b6914"/>
+    <ellipse cx="1045" cy="375" rx="18" ry="25" fill="#a07820"/>
+    <ellipse cx="1090" cy="380" rx="22" ry="28" fill="#8b6914"/>
+    <ellipse cx="1140" cy="375" rx="18" ry="25" fill="#c09030"/>
+    <!-- HANGING LANTERNS -->
+    <line x1="200" y1="100" x2="200" y2="148" stroke="#c8862f" stroke-width="2.5"/>
+    <rect x="188" y="148" width="24" height="36" rx="8" fill="#e8900a" opacity=".9"/>
+    <rect x="190" y="150" width="20" height="32" rx="7" fill="#f0d060" opacity=".4"/>
+    <line x1="450" y1="80" x2="450" y2="128" stroke="#c8862f" stroke-width="2.5"/>
+    <rect x="438" y="128" width="24" height="36" rx="8" fill="#d08020" opacity=".9"/>
+    <line x1="700" y1="68" x2="700" y2="115" stroke="#c8862f" stroke-width="2.5"/>
+    <rect x="688" y="115" width="24" height="36" rx="8" fill="#e8900a" opacity=".9"/>
+    <line x1="950" y1="80" x2="950" y2="128" stroke="#c8862f" stroke-width="2.5"/>
+    <rect x="938" y="128" width="24" height="36" rx="8" fill="#d08020" opacity=".9"/>
+    <!-- HANGING COLORFUL CLOTHS -->
+    <path d="M150,135 Q220,155 290,135 Q360,115 430,135" fill="none" stroke="#e74c3c" stroke-width="8"/>
+    <path d="M430,108 Q510,128 590,108 Q670,88 750,108" fill="none" stroke="#3498db" stroke-width="8"/>
+    <path d="M750,118 Q840,138 930,118" fill="none" stroke="#9b59b6" stroke-width="8"/>
+    <!-- PALM TREE LEFT -->
+    <rect x="60" y="170" width="14" height="80" fill="#5a3010" rx="4"/>
+    <ellipse cx="50" cy="172" rx="32" ry="14" fill="#2d6b20" transform="rotate(-25 50 172)"/>
+    <ellipse cx="75" cy="165" rx="32" ry="14" fill="#2d6b20" transform="rotate(15 75 165)"/>
+    <ellipse cx="62" cy="158" rx="26" ry="11" fill="#3d8a2a" transform="rotate(-5 62 158)"/>
+    <!-- CAMEL RIGHT SIDE -->
+    <ellipse cx="1150" cy="400" rx="60" ry="32" fill="#c8862f"/>
+    <rect x="1165" y="368" width="14" height="32" fill="#c8862f" rx="5"/>
+    <rect x="1195" y="376" width="12" height="26" fill="#c8862f" rx="4"/>
+    <circle cx="1215" cy="365" r="16" fill="#c8862f"/>
+    <line x1="1215" y1="349" x2="1218" y2="330" stroke="#a06020" stroke-width="4"/>
+    <ellipse cx="1132" cy="404" rx="14" ry="20" fill="#c8862f" rx="4"/>
+    <ellipse cx="1148" cy="408" rx="14" ry="20" fill="#c8862f" rx="4"/>
+    <!-- MERCHANT (center) cartoon -->
+    <circle cx="600" cy="355" r="32" fill="#d4944a"/>
+    <circle cx="600" cy="330" r="20" fill="#e8c090"/>
+    <rect x="583" y="348" width="34" height="36" fill="#3a1a60" rx="5"/>
+    <rect x="575" y="320" width="50" height="14" fill="#2a1245" rx="6"/>
+    <!-- face details -->
+    <circle cx="593" cy="328" r="2.5" fill="#2d1a0e"/>
+    <circle cx="607" cy="328" r="2.5" fill="#2d1a0e"/>
+    <path d="M594,337 Q600,342 606,337" stroke="#2d1a0e" stroke-width="1.5" fill="none"/>
+   
+  `,
+
+  oasis: `
+    <defs>
+      <radialGradient id="oasisSun" cx="70%" cy="35%" r="22%"><stop offset="0" stop-color="#ffe090" stop-opacity=".7"/><stop offset="1" stop-color="transparent"/></radialGradient>
+      <linearGradient id="oasisSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c87832"/><stop offset="1" stop-color="#8b4513"/></linearGradient>
+      <linearGradient id="oasisSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2045"/><stop offset="0.6" stop-color="#1a4080"/><stop offset="1" stop-color="#c87832"/></linearGradient>
+    </defs>
+    <rect fill="url(#oasisSky)" width="1200" height="600"/>
+    <ellipse cx="840" cy="210" rx="260" ry="220" fill="url(#oasisSun)"/>
+    <!-- Stars -->
+    <circle cx="80" cy="60" r="2" fill="#fff" opacity=".8"/>
+    <circle cx="200" cy="30" r="1.5" fill="#fff" opacity=".7"/>
+    <circle cx="350" cy="70" r="2" fill="#fff" opacity=".9"/>
+    <circle cx="500" cy="40" r="1.5" fill="#fff" opacity=".6"/>
+    <!-- SAND DUNES -->
+    <ellipse cx="600" cy="580" rx="900" ry="200" fill="url(#oasisSand)"/>
+    <ellipse cx="200" cy="530" rx="400" ry="120" fill="#d4944a" opacity=".7"/>
+    <ellipse cx="1000" cy="520" rx="380" ry="110" fill="#c87832" opacity=".7"/>
+    <!-- OASIS POOL -->
+    <ellipse cx="500" cy="430" rx="130" ry="55" fill="#1a6090" opacity=".8"/>
+    <ellipse cx="500" cy="430" rx="110" ry="44" fill="#2080b0" opacity=".7"/>
+    <ellipse cx="500" cy="425" rx="80" ry="30" fill="#3090c0" opacity=".5"/>
+    <!-- PALM TREES AT OASIS -->
+    <rect x="395" y="290" width="16" height="140" fill="#5a3010" rx="5"/>
+    <ellipse cx="385" cy="290" rx="38" ry="16" fill="#2d6b20" transform="rotate(-25 385 290)"/>
+    <ellipse cx="412" cy="280" rx="38" ry="16" fill="#2d6b20" transform="rotate(20 412 280)"/>
+    <ellipse cx="398" cy="272" rx="32" ry="13" fill="#3d8a2a" transform="rotate(-5 398 272)"/>
+    <!-- Dates on palm -->
+    <circle cx="398" cy="300" r="6" fill="#8b4513"/>
+    <circle cx="410" cy="295" r="5" fill="#6b3010"/>
+    <rect x="575" y="295" width="16" height="130" fill="#5a3010" rx="5"/>
+    <ellipse cx="564" cy="296" rx="36" ry="15" fill="#2d6b20" transform="rotate(-20 564 296)"/>
+    <ellipse cx="590" cy="287" rx="36" ry="15" fill="#2d6b20" transform="rotate(25 590 287)"/>
+    <ellipse cx="576" cy="278" rx="30" ry="12" fill="#3d8a2a" transform="rotate(0 576 278)"/>
+    <!-- ARAB TENT -->
+    <polygon points="750,260 1000,260 1050,420 700,420" fill="#8b4513" opacity=".85"/>
+    <polygon points="750,260 870,200 1000,260" fill="#c0392b" opacity=".9"/>
+    <polygon points="700,420 750,260 770,420" fill="#6b3010" opacity=".8"/>
+    <rect x="830" y="340" width="80" height="80" fill="#2d1a0e" opacity=".6"/><!-- tent door -->
+    <!-- Tent rope decorations -->
+    <line x1="750" y1="260" x2="730" y2="440" stroke="#c8862f" stroke-width="2.5"/>
+    <line x1="1000" y1="260" x2="1020" y2="440" stroke="#c8862f" stroke-width="2.5"/>
+    <!-- CAMEL CARAVAN -->
+    <ellipse cx="200" cy="455" rx="65" ry="35" fill="#c8862f"/>
+    <rect x="220" y="420" width="15" height="36" fill="#c8862f" rx="5"/>
+    <rect x="248" y="428" width="13" height="28" fill="#c8862f" rx="4"/>
+    <circle cx="268" cy="413" r="18" fill="#c8862f"/>
+    <line x1="268" y1="395" x2="271" y2="372" stroke="#a06020" stroke-width="4"/>
+    <ellipse cx="178" cy="462" rx="15" ry="22" fill="#c8862f" rx="4"/>
+    <ellipse cx="196" cy="466" rx="15" ry="22" fill="#c8862f" rx="4"/>
+    <!-- Cargo on camel -->
+    <rect x="190" y="405" width="40" height="22" fill="#6b3010" rx="4"/>
+    <!-- Second camel farther away -->
+    <ellipse cx="1050" cy="460" rx="50" ry="26" fill="#c87832" opacity=".7"/>
+    <circle cx="1105" cy="435" r="14" fill="#c87832" opacity=".7"/>
+    <!-- DIRECTION SIGN -->
+    <rect x="840" y="290" width="12" height="120" fill="#5a3010" rx="3"/>
+    <rect x="852" y="308" width="90" height="28" fill="#c8862f" rx="5"/>
+    <rect x="752" y="335" width="90" height="28" fill="#c8862f" rx="5"/>
+    <text x="897" y="328" text-anchor="middle" fill="#2d1a0e" font-family="Traditional Arabic,serif" font-size="16">اليمين</text>
+    <text x="797" y="355" text-anchor="middle" fill="#2d1a0e" font-family="Traditional Arabic,serif" font-size="16">الواحة</text>
+    <!-- TRAVELER FIGURE -->
+    <circle cx="550" cy="360" r="22" fill="#e8c090"/>
+    <rect x="536" y="380" width="28" height="40" fill="#2a1245" rx="5"/>
+    <rect x="530" y="352" width="40" height="12" fill="#1a0a30" rx="5"/>
+    <circle cx="542" cy="358" r="2" fill="#2d1a0e"/>
+    <circle cx="558" cy="358" r="2" fill="#2d1a0e"/>
+  `,
+
+  masjid: `
+    <defs>
+      <radialGradient id="masjidGlow" cx="50%" cy="40%" r="35%"><stop offset="0" stop-color="#4040c0" stop-opacity=".4"/><stop offset="1" stop-color="transparent"/></radialGradient>
+      <linearGradient id="masjidSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050215"/><stop offset="0.5" stop-color="#0a0830"/><stop offset="1" stop-color="#1a1060"/></linearGradient>
+      <linearGradient id="masjidFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a50"/><stop offset="1" stop-color="#1a0a30"/></linearGradient>
+    </defs>
+    <rect fill="url(#masjidSky)" width="1200" height="600"/>
+    <rect fill="url(#masjidGlow)" width="1200" height="600"/>
+    <!-- STARS -->
+    <circle cx="100" cy="50" r="2" fill="#fff" opacity=".8"/>
+    <circle cx="250" cy="80" r="1.5" fill="#fff" opacity=".7"/>
+    <circle cx="400" cy="35" r="2" fill="#fff" opacity=".9"/>
+    <circle cx="550" cy="60" r="1.5" fill="#fff" opacity=".6"/>
+    <circle cx="700" cy="45" r="2" fill="#fff" opacity=".8"/>
+    <circle cx="850" cy="70" r="1.5" fill="#fff" opacity=".7"/>
+    <circle cx="1000" cy="40" r="2" fill="#fff" opacity=".9"/>
+    <circle cx="1150" cy="65" r="1.5" fill="#fff" opacity=".6"/>
+    <!-- MOON AND STAR -->
+    <circle cx="150" cy="80" r="42" fill="#f0c040"/>
+    <circle cx="165" cy="68" r="34" fill="#0a0830"/>
+    <!-- Star of David like - crescent -->
+    <polygon points="200,55 207,72 222,58 209,68 219,84 204,74 190,84 200,68 187,58 202,72" fill="#f0d060" opacity=".9"/>
+    <!-- MOSQUE BUILDING -->
+    <rect x="200" y="220" width="800" height="300" fill="#2a1a50" rx="8"/>
+    <!-- Main dome -->
+    <ellipse cx="600" cy="220" rx="180" ry="130" fill="#3a2060"/>
+    <ellipse cx="600" cy="220" rx="160" ry="115" fill="#2d1850"/>
+    <!-- Dome detail lines -->
+    <path d="M440,220 Q520,150 600,140 Q680,150 760,220" fill="none" stroke="#5040a0" stroke-width="3"/>
+    <path d="M460,220 Q540,160 600,155 Q660,160 740,220" fill="none" stroke="#4030a0" stroke-width="2"/>
+    <!-- Dome finial -->
+    <line x1="600" y1="90" x2="600" y2="60" stroke="#f0d060" stroke-width="4"/>
+    <polygon points="600,58 595,72 605,72" fill="#f0d060"/>
+    <circle cx="600" cy="58" r="5" fill="#f0d060"/>
+    <!-- Side domes -->
+    <ellipse cx="340" cy="280" rx="90" ry="70" fill="#332060"/>
+    <ellipse cx="860" cy="280" rx="90" ry="70" fill="#332060"/>
+    <line x1="340" y1="210" x2="340" y2="188" stroke="#f0d060" stroke-width="3"/>
+    <polygon points="340,186 336,198 344,198" fill="#f0d060"/>
+    <line x1="860" y1="210" x2="860" y2="188" stroke="#f0d060" stroke-width="3"/>
+    <polygon points="860,186 856,198 864,198" fill="#f0d060"/>
+    <!-- MINARETS -->
+    <rect x="155" y="120" width="40" height="200" fill="#3a2060" rx="5"/>
+    <ellipse cx="175" cy="120" rx="25" ry="30" fill="#2d1850"/>
+    <line x1="175" y1="90" x2="175" y2="70" stroke="#f0d060" stroke-width="3"/>
+    <polygon points="175,68 171,80 179,80" fill="#f0d060"/>
+    <rect x="1005" y="120" width="40" height="200" fill="#3a2060" rx="5"/>
+    <ellipse cx="1025" cy="120" rx="25" ry="30" fill="#2d1850"/>
+    <line x1="1025" y1="90" x2="1025" y2="70" stroke="#f0d060" stroke-width="3"/>
+    <polygon points="1025,68 1021,80 1029,80" fill="#f0d060"/>
+    <!-- ENTRANCE ARCH -->
+    <path d="M470,520 Q600,440 730,520" fill="#4a2a80" stroke="#6040a0" stroke-width="3"/>
+    <rect x="530" y="460" width="140" height="100" fill="#1a0a30"/>
+    <!-- Mosaic tile pattern on entrance -->
+    <rect x="480" y="350" width="240" height="110" fill="#2a1860"/>
+    <line x1="480" y1="375" x2="720" y2="375" stroke="#4a3080" stroke-width="1.5"/>
+    <line x1="480" y1="395" x2="720" y2="395" stroke="#4a3080" stroke-width="1.5"/>
+    <line x1="480" y1="415" x2="720" y2="415" stroke="#4a3080" stroke-width="1.5"/>
+    <line x1="480" y1="435" x2="720" y2="435" stroke="#4a3080" stroke-width="1.5"/>
+    <!-- Arabic geometric pattern -->
+    <circle cx="600" cy="405" r="20" fill="none" stroke="#6050a0" stroke-width="2"/>
+    <polygon points="600,385 615,415 585,415" fill="none" stroke="#7060b0" stroke-width="1.5"/>
+    <!-- FLOOR -->
+    <rect x="0" y="520" width="1200" height="80" fill="url(#masjidFloor)"/>
+    <!-- Floor tile lines -->
+    <line x1="0" y1="520" x2="1200" y2="520" stroke="#3a2060" stroke-width="3"/>
+    <line x1="150" y1="520" x2="150" y2="600" stroke="#3a2060" stroke-width="1.5" opacity=".4"/>
+    <line x1="300" y1="520" x2="300" y2="600" stroke="#3a2060" stroke-width="1.5" opacity=".4"/>
+    <line x1="450" y1="520" x2="450" y2="600" stroke="#3a2060" stroke-width="1.5" opacity=".4"/>
+    <line x1="600" y1="520" x2="600" y2="600" stroke="#3a2060" stroke-width="1.5" opacity=".4"/>
+    <line x1="750" y1="520" x2="750" y2="600" stroke="#3a2060" stroke-width="1.5" opacity=".4"/>
+    <line x1="900" y1="520" x2="900" y2="600" stroke="#3a2060" stroke-width="1.5" opacity=".4"/>
+    <line x1="1050" y1="520" x2="1050" y2="600" stroke="#3a2060" stroke-width="1.5" opacity=".4"/>
+    <!-- PRAYER RUGS on floor -->
+    <rect x="200" y="480" width="80" height="40" fill="#8e44ad" rx="4"/>
+    <rect x="350" y="480" width="80" height="40" fill="#2980b9" rx="4"/>
+    <rect x="500" y="480" width="80" height="40" fill="#c0392b" rx="4"/>
+    <!-- rug patterns -->
+    <rect x="210" y="488" width="60" height="24" fill="none" stroke="#d070f0" stroke-width="1.5" rx="2"/>
+    <rect x="360" y="488" width="60" height="24" fill="none" stroke="#70a0e0" stroke-width="1.5" rx="2"/>
+    <!-- LANTERNS -->
+    <line x1="300" y1="60" x2="300" y2="130" stroke="#c8862f" stroke-width="2"/>
+    <rect x="285" y="130" width="30" height="45" rx="10" fill="#e8900a" opacity=".9"/>
+    <rect x="287" y="132" width="26" height="41" rx="9" fill="#f0d060" opacity=".4"/>
+    <line x1="600" y1="60" x2="600" y2="130" stroke="#c8862f" stroke-width="2"/>
+    <rect x="585" y="130" width="30" height="45" rx="10" fill="#c08020" opacity=".9"/>
+    <line x1="900" y1="60" x2="900" y2="130" stroke="#c8862f" stroke-width="2"/>
+    <rect x="885" y="130" width="30" height="45" rx="10" fill="#e8900a" opacity=".9"/>
+    <!-- MINBAR (pulpit) -->
+    <rect x="85" y="370" width="100" height="150" fill="#3a2060" rx="6"/>
+    <polygon points="85,370 135,320 185,370" fill="#4a2a80"/>
+    <rect x="105" y="420" width="60" height="20" fill="#5a3a90" rx="3"/>
+    <rect x="105" y="450" width="60" height="20" fill="#5a3a90" rx="3"/>
+    <rect x="105" y="480" width="60" height="20" fill="#5a3a90" rx="3"/>
+    <!-- WUDU FOUNTAIN area -->
+    <ellipse cx="1080" cy="490" rx="80" ry="30" fill="#1a4060"/>
+    <ellipse cx="1080" cy="486" rx="65" ry="22" fill="#2060a0" opacity=".6"/>
+    <rect x="1068" y="440" width="24" height="50" fill="#3a2060" rx="3"/>
+    <ellipse cx="1080" cy="445" rx="18" ry="10" fill="#1a3050"/>
+    <!-- GUIDE FIGURE -->
+    <circle cx="820" cy="390" r="25" fill="#e8c090"/>
+    <rect x="805" y="413" width="30" height="45" fill="#2a1245" rx="5"/>
+    <rect x="800" y="380" width="50" height="15" fill="#1a0a30" rx="6"/>
+    <!-- face -->
+    <circle cx="812" cy="388" r="2.5" fill="#2d1a0e"/>
+    <circle cx="828" cy="388" r="2.5" fill="#2d1a0e"/>
+    <path d="M813,397 Q820,402 827,397" stroke="#2d1a0e" stroke-width="1.5" fill="none"/>
+  `,
+
+  library: `
+    <defs>
+      <radialGradient id="libGlow" cx="50%" cy="30%" r="40%"><stop offset="0" stop-color="#c8a030" stop-opacity=".25"/><stop offset="1" stop-color="transparent"/></radialGradient>
+      <linearGradient id="libFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a40"/><stop offset="1" stop-color="#150a20"/></linearGradient>
+      <linearGradient id="libWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1030"/><stop offset="1" stop-color="#2a1a40"/></linearGradient>
+    </defs>
+    <rect fill="url(#libWall)" width="1200" height="600"/>
+    <rect fill="url(#libGlow)" width="1200" height="600"/>
+    <!-- CEILING ARCH DETAILS -->
+    <path d="M0,0 Q300,80 600,60 Q900,80 1200,0 L1200,120 L0,120 Z" fill="#1a1040"/>
+    <path d="M200,0 Q400,60 600,50 Q800,60 1000,0" fill="none" stroke="#c8a030" stroke-width="3" opacity=".4"/>
+    <!-- BOOKSHELVES - LEFT WALL -->
+    <rect x="0" y="80" width="220" height="440" fill="#2a1820" rx="4"/>
+    <rect x="10" y="90" width="200" height="420" fill="#1a1015" rx="3"/>
+    <!-- Shelf planks -->
+    <rect x="10" y="90" width="200" height="8" fill="#4a2820"/>
+    <rect x="10" y="170" width="200" height="8" fill="#4a2820"/>
+    <rect x="10" y="250" width="200" height="8" fill="#4a2820"/>
+    <rect x="10" y="330" width="200" height="8" fill="#4a2820"/>
+    <rect x="10" y="410" width="200" height="8" fill="#4a2820"/>
+    <!-- Books on shelves (colorful spines) -->
+    <rect x="15" y="100" width="18" height="68" fill="#c0392b" rx="2"/>
+    <rect x="35" y="100" width="14" height="68" fill="#2980b9" rx="2"/>
+    <rect x="51" y="100" width="16" height="68" fill="#f0c040" rx="2"/>
+    <rect x="69" y="100" width="12" height="68" fill="#27ae60" rx="2"/>
+    <rect x="83" y="100" width="18" height="68" fill="#8e44ad" rx="2"/>
+    <rect x="103" y="100" width="14" height="68" fill="#e67e22" rx="2"/>
+    <rect x="119" y="100" width="16" height="68" fill="#1abc9c" rx="2"/>
+    <rect x="137" y="100" width="18" height="68" fill="#c0392b" rx="2"/>
+    <rect x="157" y="100" width="14" height="68" fill="#3498db" rx="2"/>
+    <rect x="173" y="100" width="16" height="68" fill="#e74c3c" rx="2"/>
+    <rect x="191" y="100" width="12" height="68" fill="#f0c040" rx="2"/>
+    <!-- second shelf -->
+    <rect x="15" y="180" width="16" height="68" fill="#3498db" rx="2"/>
+    <rect x="33" y="180" width="18" height="68" fill="#e74c3c" rx="2"/>
+    <rect x="53" y="180" width="14" height="68" fill="#f0c040" rx="2"/>
+    <rect x="69" y="180" width="18" height="68" fill="#27ae60" rx="2"/>
+    <rect x="89" y="180" width="12" height="68" fill="#9b59b6" rx="2"/>
+    <rect x="103" y="180" width="16" height="68" fill="#c0392b" rx="2"/>
+    <rect x="121" y="180" width="14" height="68" fill="#2980b9" rx="2"/>
+    <rect x="137" y="180" width="18" height="68" fill="#e67e22" rx="2"/>
+    <rect x="157" y="180" width="16" height="68" fill="#1abc9c" rx="2"/>
+    <rect x="175" y="180" width="14" height="68" fill="#8e44ad" rx="2"/>
+    <!-- BOOKSHELF RIGHT WALL -->
+    <rect x="980" y="80" width="220" height="440" fill="#2a1820" rx="4"/>
+    <rect x="990" y="90" width="200" height="420" fill="#1a1015" rx="3"/>
+    <rect x="990" y="90" width="200" height="8" fill="#4a2820"/>
+    <rect x="990" y="170" width="200" height="8" fill="#4a2820"/>
+    <rect x="990" y="250" width="200" height="8" fill="#4a2820"/>
+    <rect x="990" y="330" width="200" height="8" fill="#4a2820"/>
+    <rect x="990" y="410" width="200" height="8" fill="#4a2820"/>
+    <!-- Books right -->
+    <rect x="995" y="100" width="18" height="68" fill="#8e44ad" rx="2"/>
+    <rect x="1015" y="100" width="14" height="68" fill="#e67e22" rx="2"/>
+    <rect x="1031" y="100" width="16" height="68" fill="#c0392b" rx="2"/>
+    <rect x="1049" y="100" width="12" height="68" fill="#2980b9" rx="2"/>
+    <rect x="1063" y="100" width="18" height="68" fill="#f0c040" rx="2"/>
+    <rect x="1083" y="100" width="14" height="68" fill="#27ae60" rx="2"/>
+    <rect x="1099" y="100" width="16" height="68" fill="#9b59b6" rx="2"/>
+    <rect x="1117" y="100" width="18" height="68" fill="#e74c3c" rx="2"/>
+    <rect x="1137" y="100" width="14" height="68" fill="#1abc9c" rx="2"/>
+    <rect x="1153" y="100" width="16" height="68" fill="#c0392b" rx="2"/>
+    <rect x="1171" y="100" width="12" height="68" fill="#3498db" rx="2"/>
+    <!-- CENTER BOOKSHELF -->
+    <rect x="500" y="60" width="200" height="280" fill="#2a1820" rx="4"/>
+    <rect x="508" y="68" width="184" height="264" fill="#1a1015" rx="3"/>
+    <rect x="508" y="68" width="184" height="7" fill="#4a2820"/>
+    <rect x="508" y="140" width="184" height="7" fill="#4a2820"/>
+    <rect x="508" y="210" width="184" height="7" fill="#4a2820"/>
+    <rect x="508" y="280" width="184" height="7" fill="#4a2820"/>
+    <!-- books center -->
+    <rect x="513" y="78" width="16" height="60" fill="#c0392b" rx="2"/>
+    <rect x="531" y="78" width="14" height="60" fill="#2980b9" rx="2"/>
+    <rect x="547" y="78" width="18" height="60" fill="#f0c040" rx="2"/>
+    <rect x="567" y="78" width="12" height="60" fill="#8e44ad" rx="2"/>
+    <rect x="581" y="78" width="16" height="60" fill="#27ae60" rx="2"/>
+    <rect x="599" y="78" width="14" height="60" fill="#e67e22" rx="2"/>
+    <rect x="615" y="78" width="18" height="60" fill="#3498db" rx="2"/>
+    <rect x="635" y="78" width="14" height="60" fill="#c0392b" rx="2"/>
+    <rect x="651" y="78" width="16" height="60" fill="#f0c040" rx="2"/>
+    <rect x="669" y="78" width="12" height="60" fill="#1abc9c" rx="2"/>
+    <!-- READING TABLE CENTER -->
+    <rect x="380" y="390" width="440" height="100" fill="#3a2018" rx="8"/>
+    <rect x="370" y="386" width="460" height="14" fill="#5a3020" rx="4"/>
+    <!-- Table legs -->
+    <rect x="400" y="490" width="20" height="40" fill="#3a2018" rx="4"/>
+    <rect x="780" y="490" width="20" height="40" fill="#3a2018" rx="4"/>
+    <!-- OPEN BOOK on table -->
+    <rect x="520" y="375" width="160" height="20" fill="#1a1015" rx="4"/>
+    <path d="M520,375 Q600,360 680,375" fill="#f0e8d0" stroke="#c8a030" stroke-width="2"/>
+    <path d="M520,375 L520,395 Q600,380 680,395 L680,375" fill="#f5f0e0"/>
+    <line x1="600" y1="360" x2="600" y2="395" stroke="#c8a030" stroke-width="1.5"/>
+    <!-- SCROLL on table -->
+    <rect x="740" y="378" width="60" height="18" fill="#e8d0a0" rx="4"/>
+    <rect x="737" y="376" width="8" height="22" fill="#c8a060" rx="2"/>
+    <rect x="795" y="376" width="8" height="22" fill="#c8a060" rx="2"/>
+    <!-- CANDLE/LAMP -->
+    <rect x="450" y="360" width="12" height="30" fill="#c8a060" rx="2"/>
+    <ellipse cx="456" cy="360" rx="6" ry="3" fill="#c8a060"/>
+    <ellipse cx="456" cy="348" rx="8" ry="14" fill="#fff8dc" opacity=".6"/>
+    <ellipse cx="456" cy="345" rx="4" ry="8" fill="#f0a020" opacity=".9"/>
+    <!-- SCHOLAR FIGURE -->
+    <circle cx="700" cy="360" r="24" fill="#e8c090"/>
+    <rect x="686" y="382" width="28" height="40" fill="#1a2060" rx="5"/>
+    <rect x="681" y="350" width="46" height="14" fill="#0a0830" rx="6"/>
+    <circle cx="692" cy="358" r="2.5" fill="#2d1a0e"/>
+    <circle cx="708" cy="358" r="2.5" fill="#2d1a0e"/>
+    <path d="M693,367 Q700,372 707,367" stroke="#2d1a0e" stroke-width="1.5" fill="none"/>
+    <!-- FLOOR -->
+    <rect x="0" y="530" width="1200" height="70" fill="url(#libFloor)"/>
+    <!-- carpet pattern -->
+    <rect x="250" y="530" width="700" height="70" fill="#2a1545" opacity=".8"/>
+    <rect x="260" y="534" width="680" height="62" fill="none" stroke="#5a3090" stroke-width="2" rx="2"/>
+    <line x1="250" y1="565" x2="950" y2="565" stroke="#5a3090" stroke-width="1.5" opacity=".5"/>
+    <!-- OIL LAMPS on wall -->
+    <line x1="350" y1="60" x2="350" y2="115" stroke="#c8862f" stroke-width="2"/>
+    <ellipse cx="350" cy="115" rx="20" ry="12" fill="#2a1820"/>
+    <ellipse cx="350" cy="108" rx="14" ry="10" fill="#e8900a" opacity=".7"/>
+    <ellipse cx="350" cy="104" rx="8" ry="8" fill="#f0d060" opacity=".5"/>
+    <line x1="850" y1="60" x2="850" y2="115" stroke="#c8862f" stroke-width="2"/>
+    <ellipse cx="850" cy="115" rx="20" ry="12" fill="#2a1820"/>
+    <ellipse cx="850" cy="108" rx="14" ry="10" fill="#e8900a" opacity=".7"/>
+  `,
+
+  museum: `
+    <defs>
+      <radialGradient id="musGlow" cx="50%" cy="25%" r="40%"><stop offset="0" stop-color="#a060d0" stop-opacity=".2"/><stop offset="1" stop-color="transparent"/></radialGradient>
+      <linearGradient id="musWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050515"/><stop offset="0.5" stop-color="#0a0a25"/><stop offset="1" stop-color="#150a2a"/></linearGradient>
+      <linearGradient id="musFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0a25"/><stop offset="1" stop-color="#0a0515"/></linearGradient>
+    </defs>
+    <rect fill="url(#musWall)" width="1200" height="600"/>
+    <rect fill="url(#musGlow)" width="1200" height="600"/>
+    <!-- STONE ARCH CEILING -->
+    <path d="M0,0 L0,180 Q600,-80 1200,180 L1200,0 Z" fill="#100820" opacity=".9"/>
+    <path d="M0,200 Q600,-20 1200,200" fill="none" stroke="#4a2a70" stroke-width="4"/>
+    <path d="M0,230 Q600,10 1200,230" fill="none" stroke="#3a2060" stroke-width="2"/>
+    <!-- TORCH SCONCES -->
+    <rect x="120" y="140" width="16" height="35" fill="#5a3010" rx="2"/>
+    <ellipse cx="128" cy="135" rx="12" ry="16" fill="#e8900a" opacity=".8"/>
+    <ellipse cx="128" cy="128" rx="7" ry="10" fill="#f0d060" opacity=".7"/>
+    <rect x="1064" y="140" width="16" height="35" fill="#5a3010" rx="2"/>
+    <ellipse cx="1072" cy="135" rx="12" ry="16" fill="#e8900a" opacity=".8"/>
+    <ellipse cx="1072" cy="128" rx="7" ry="10" fill="#f0d060" opacity=".7"/>
+    <!-- DISPLAY PEDESTALS -->
+    <rect x="150" y="350" width="120" height="160" fill="#1e1030" rx="4"/>
+    <rect x="140" y="340" width="140" height="18" fill="#2a1845" rx="4"/>
+    <!-- Artifact on pedestal 1 - pottery -->
+    <ellipse cx="210" cy="340" rx="45" ry="55" fill="#6b3010"/>
+    <ellipse cx="210" cy="295" rx="30" ry="12" fill="#5a2808"/>
+    <ellipse cx="210" cy="310" rx="35" ry="18" fill="#7b4020"/>
+    <!-- Pot decoration lines -->
+    <path d="M170,320 Q210,330 250,320" fill="none" stroke="#c8862f" stroke-width="2"/>
+    <path d="M173,332 Q210,342 247,332" fill="none" stroke="#c8862f" stroke-width="1.5"/>
+    <!-- PEDESTAL 2 center (coins/display case) -->
+    <rect x="500" y="340" width="200" height="170" fill="#1e1030" rx="4"/>
+    <rect x="490" y="328" width="220" height="18" fill="#2a1845" rx="4"/>
+    <!-- Glass case -->
+    <rect x="510" y="280" width="180" height="55" fill="#0d0820" stroke="#4a3070" stroke-width="2" rx="6" opacity=".8"/>
+    <!-- Coins in case -->
+    <circle cx="555" cy="307" r="16" fill="#c8a030"/>
+    <circle cx="555" cy="307" r="12" fill="#e8c040" opacity=".8"/>
+    <circle cx="600" cy="307" r="16" fill="#c8a030"/>
+    <circle cx="600" cy="307" r="12" fill="#e8c040" opacity=".8"/>
+    <circle cx="645" cy="307" r="16" fill="#c8a030"/>
+    <circle cx="645" cy="307" r="12" fill="#e8c040" opacity=".8"/>
+    <!-- PEDESTAL 3 right -->
+    <rect x="930" y="360" width="120" height="150" fill="#1e1030" rx="4"/>
+    <rect x="920" y="348" width="140" height="18" fill="#2a1845" rx="4"/>
+    <!-- Vase on pedestal 3 -->
+    <ellipse cx="990" cy="348" rx="38" ry="48" fill="#2a1245"/>
+    <ellipse cx="990" cy="304" rx="22" ry="10" fill="#221040"/>
+    <!-- Vase gold pattern -->
+    <ellipse cx="990" cy="330" rx="30" ry="8" fill="none" stroke="#c8a030" stroke-width="2"/>
+    <path d="M958,318 Q990,328 1022,318" fill="none" stroke="#c8a030" stroke-width="1.5"/>
+    <!-- TIMELINE / SCROLL on back wall -->
+    <rect x="180" y="100" width="840" height="160" fill="#120820" stroke="#3a2060" stroke-width="2" rx="8"/>
+    <rect x="192" y="110" width="816" height="140" fill="#180e28" rx="6"/>
+    <!-- Timeline line -->
+    <line x1="240" y1="180" x2="960" y2="180" stroke="#c8a030" stroke-width="3"/>
+    <!-- Timeline points -->
+    <circle cx="300" cy="180" r="10" fill="#f0c040"/>
+    <circle cx="450" cy="180" r="10" fill="#f0c040"/>
+    <circle cx="600" cy="180" r="10" fill="#f0c040"/>
+    <circle cx="750" cy="180" r="10" fill="#f0c040"/>
+    <circle cx="900" cy="180" r="10" fill="#f0c040"/>
+    <!-- Timeline labels -->
+    <text x="300" y="162" text-anchor="middle" fill="#c8a030" font-family="Traditional Arabic,serif" font-size="14">٦٣٢</text>
+    <text x="450" y="162" text-anchor="middle" fill="#c8a030" font-family="Traditional Arabic,serif" font-size="14">٧٥٠</text>
+    <text x="600" y="162" text-anchor="middle" fill="#c8a030" font-family="Traditional Arabic,serif" font-size="14">٨٣٠</text>
+    <text x="750" y="162" text-anchor="middle" fill="#c8a030" font-family="Traditional Arabic,serif" font-size="14">٩٠٠</text>
+    <text x="900" y="162" text-anchor="middle" fill="#c8a030" font-family="Traditional Arabic,serif" font-size="14">١٢٥٨</text>
+    <text x="300" y="218" text-anchor="middle" fill="#a090c0" font-family="Traditional Arabic,serif" font-size="12">الاسلام</text>
+    <text x="450" y="218" text-anchor="middle" fill="#a090c0" font-family="Traditional Arabic,serif" font-size="12">العباسيون</text>
+    <text x="600" y="218" text-anchor="middle" fill="#a090c0" font-family="Traditional Arabic,serif" font-size="12">بيت الحكمة</text>
+    <text x="750" y="218" text-anchor="middle" fill="#a090c0" font-family="Traditional Arabic,serif" font-size="12">الذهبي</text>
+    <text x="900" y="218" text-anchor="middle" fill="#a090c0" font-family="Traditional Arabic,serif" font-size="12">بغداد</text>
+    <!-- ORNATE DOOR frame right -->
+    <rect x="1050" y="280" width="120" height="250" fill="#0a0515" stroke="#3a2060" stroke-width="3" rx="4"/>
+    <path d="M1050,280 Q1110,230 1170,280" fill="#120828" stroke="#4a2a70" stroke-width="3"/>
+    <!-- FLOOR MOSAIC -->
+    <rect x="0" y="520" width="1200" height="80" fill="url(#musFloor)"/>
+    <rect x="0" y="520" width="1200" height="4" fill="#2a1845"/>
+    <!-- mosaic pattern -->
+    <rect x="0" y="524" width="150" height="76" fill="#150a2a" opacity=".5"/>
+    <rect x="150" y="524" width="150" height="76" fill="#0f0820" opacity=".5"/>
+    <rect x="300" y="524" width="150" height="76" fill="#150a2a" opacity=".5"/>
+    <rect x="450" y="524" width="150" height="76" fill="#0f0820" opacity=".5"/>
+    <rect x="600" y="524" width="150" height="76" fill="#150a2a" opacity=".5"/>
+    <rect x="750" y="524" width="150" height="76" fill="#0f0820" opacity=".5"/>
+    <rect x="900" y="524" width="150" height="76" fill="#150a2a" opacity=".5"/>
+    <rect x="1050" y="524" width="150" height="76" fill="#0f0820" opacity=".5"/>
+    <!-- GUARD FIGURE -->
+    <circle cx="650" cy="370" r="26" fill="#d4944a"/>
+    <rect x="636" y="394" width="28" height="45" fill="#1a0a30" rx="5"/>
+    <rect x="630" y="360" width="40" height="14" fill="#0a0515" rx="6"/>
+    <!-- Spear -->
+    <line x1="620" y1="360" x2="620" y2="440" stroke="#5a3010" stroke-width="4"/>
+    <polygon points="620,348 614,365 626,365" fill="#c8a030"/>
+    <!-- face -->
+    <circle cx="641" cy="368" r="2.5" fill="#2d1a0e"/>
+    <circle cx="658" cy="368" r="2.5" fill="#2d1a0e"/>
+  `
+};
+
+const sceneBackgrounds = {
+  'market-intro':'img/pasar_1.png',
+  bread:'img/roti.png',
+  spices:'img/rempah.png',
+  drinks:'img/minum.png',
+  dates:'img/kurma3.png',
+  'masjid-intro':'img/masjid_1.png',
+  rug:'img/masjid_2.png',
+  minbar:'img/masjid_2.png',
+  wudu:'img/masjid_2.png',
+  'library-intro':'img/perpus_1.png',
+  khwarizmi:'img/perpus_2.png',
+  manuscript:'img/perpus_2.png',
+  shelf:'img/perpus_2.png',
+  'museum-intro':'img/museum_1.png',
+  artifact:'img/museum_2.png',
+  timeline:'img/museum_2.png',
+  chamber:'img/museum_2.png'
+};
+let backgroundTransitionTimer=null;
+let currentShopBackground='';
+let focusedShopId='';
+
+function buildCinematicBackground(src){
+  return `linear-gradient(rgba(10,5,25,.24), rgba(20,5,40,.54)), url("${src}")`;
+}
+
+function preloadShopBackgrounds(){
+  Object.values(sceneBackgrounds).forEach(src=>{
+    const img=new Image();
+    img.src=src;
+  });
+}
+
+function applyShopBackground(src){
+  const envBg=document.getElementById('envBg');
+  if(!envBg) return;
+  envBg.style.backgroundImage=buildCinematicBackground(src);
+}
+
+function updateShopFocus(){
+  const scene=document.getElementById('levelScene');
+  const dialog=document.getElementById('dialogPanel');
+  if(!scene||!dialog) return;
+  const active=!!focusedShopId;
+  scene.classList.toggle('shop-focus-active',active);
+  dialog.classList.toggle('bubble-mode',active);
+
+  // LOGIKA PAPAN HARGA KHUSUS KURMA
+  const pb = document.getElementById('priceBoard');
+  if(pb) {
+    if(focusedShopId === 'dates') {
+      pb.classList.remove('hidden'); // Muncul saat masuk toko kurma
+    } else {
+      pb.classList.add('hidden'); // Sembunyi di tempat lain
+    }
+  }
+}
+
+
+function changeBackgroundByScene(sceneId){
+  const envBg=document.getElementById('envBg');
+  const envSvg=document.getElementById('envSvg');
+  const nextBackground=sceneBackgrounds[sceneId];
+  if(!envBg||!nextBackground||currentShopBackground===nextBackground) return;
+  focusedShopId=sceneId;
+  updateShopFocus();
+  if(backgroundTransitionTimer) clearTimeout(backgroundTransitionTimer);
+  if(envSvg) envSvg.classList.add('shop-bg-active');
+  envBg.classList.remove('fade-in');
+  envBg.classList.add('fade-out');
+  backgroundTransitionTimer=setTimeout(()=>{
+    currentShopBackground=nextBackground;
+    applyShopBackground(nextBackground);
+    envBg.classList.remove('fade-out');
+    void envBg.offsetWidth;
+    envBg.classList.add('fade-in');
+    backgroundTransitionTimer=setTimeout(()=>{
+      envBg.classList.remove('fade-in');
+      backgroundTransitionTimer=null;
+    },650);
+  },400);
+}
+
+/* ════════════════════════════════════════════════════
+   STATE & STORAGE
+════════════════════════════════════════════════════ */
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem('madinahAdvState'));
+    if(!s) return{...defaultState,dictionary:[...dictionarySeed]};
+    return{...defaultState,dictionary:[...dictionarySeed],...s};
+  }catch{return{...defaultState,dictionary:[...dictionarySeed]};}
+}
+function saveState(){localStorage.setItem('madinahAdvState',JSON.stringify(state));}
+
+/* ════════════════════════════════════════════════════
+   SCREEN MANAGEMENT
+════════════════════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='mapScreen') renderMap();
+}
+
+/* ════════════════════════════════════════════════════
+   STARS GENERATOR
+════════════════════════════════════════════════════ */
+function makeStars(containerId,count=80){
+  const c=document.getElementById(containerId);
+  if(!c) return;
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const size=Math.random()*3+1;
+    s.style.cssText=`
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      animation-delay:${Math.random()*4}s;
+      animation-duration:${2+Math.random()*3}s;
+    `;
+    c.appendChild(s);
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   AUDIO - TTS Arabic
+════════════════════════════════════════════════════ */
+// function speakArabic(text){
+//   if(!state.sound) return;
+//   if(!window.speechSynthesis) return;
+//   window.speechSynthesis.cancel();
+//   const clean=stripHarakat(text);
+//   const utt=new SpeechSynthesisUtterance(clean);
+//   utt.lang='ar-SA';
+//   utt.rate=0.85;
+//   utt.pitch=1.0;
+//   // Try to find Arabic voice
+//   const voices=window.speechSynthesis.getVoices();
+//   const arVoice=voices.find(v=>v.lang.startsWith('ar'));
+//   if(arVoice) utt.voice=arVoice;
+//   currentUtterance=utt;
+//   currentDialogText=clean;
+//   window.speechSynthesis.speak(utt);
+// }
+
+//  Kasih teks ASLI (yang ada harakatnya) ke robot suara
+function speakArabic(text){
+  if(!state.sound) return;
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  
+  const utt=new SpeechSynthesisUtterance(text);
+  utt.lang='ar-SA';
+  utt.rate=0.85;
+  utt.pitch=1.0;
+  
+  const voices=window.speechSynthesis.getVoices();
+  const arVoice=voices.find(v=>v.lang.startsWith('ar'));
+  if(arVoice) utt.voice=arVoice;
+  
+  currentDialogText=text; 
+  
+  window.speechSynthesis.speak(utt);
+}
+
+function replayAudio(){
+  if(currentDialogText) speakArabic(currentDialogText);
+}
+
+/* ════════════════════════════════════════════════════
+   SOUND EFFECTS
+════════════════════════════════════════════════════ */
+function playTone(kind='good'){
+  if(!state.sound) return;
+  try{
+    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator();
+    const g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.type='sine';
+    if(kind==='bad'){o.frequency.value=180;}
+    else if(kind==='complete'){
+      // play ascending chord
+      [440,550,660,880].forEach((f,i)=>{
+        const o2=audioCtx.createOscillator();
+        const g2=audioCtx.createGain();
+        o2.connect(g2);g2.connect(audioCtx.destination);
+        o2.type='sine';o2.frequency.value=f;
+        const t=audioCtx.currentTime+i*0.15;
+        g2.gain.setValueAtTime(0.0001,t);
+        g2.gain.exponentialRampToValueAtTime(0.1,t+0.02);
+        g2.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+        o2.start(t);o2.stop(t+0.35);
+      });
+      return;
+    } else {o.frequency.value=520;}
+    g.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.1,audioCtx.currentTime+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.2);
+    o.start();o.stop(audioCtx.currentTime+0.22);
+  }catch{}
+}
+
+function toggleSound(){
+  state.sound=!state.sound;
+  saveState();
+  updateSoundButtons();
+  const toggle=document.getElementById('soundToggle');
+  if(toggle) toggle.checked=state.sound;
+  
+  // Kontrol BGM
+  const bgm = document.getElementById('bgmAudio');
+  if(bgm) {
+    if(state.sound) bgm.play().catch(()=>{});
+    else bgm.pause();
+  }
+
+}
+  function updateSoundButtons(){
+  const icon=state.sound?'🔊':'🔇';
+  ['soundBtn','levelSoundBtn'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(b){b.textContent=icon;b.classList.toggle('muted',!state.sound);}
+  });
+}
+function onSoundToggle(el){
+  state.sound=el.checked;
+  saveState();
+  updateSoundButtons();
+}
+
+/* ════════════════════════════════════════════════════
+   HUD UPDATE
+════════════════════════════════════════════════════ */
+function updateHud(){
+  const ch=characters[state.character]||characters.aisha;
+  const hudAvatar=document.getElementById('hudAvatar');
+  hudAvatar.src=ch.avatarSrc;
+  hudAvatar.alt=stripHarakat(ch.name);
+  document.getElementById('hudName').textContent=stripHarakat(ch.name);
+  const levelAvatar=document.getElementById('levelAvatar');
+  levelAvatar.src=ch.avatarSrc;
+  levelAvatar.alt=stripHarakat(ch.name);
+  document.getElementById('scoreText').textContent=toAr(state.score);
+  document.getElementById('coinText').textContent=toAr(state.coins);
+  document.getElementById('levelScoreText').textContent=toAr(state.score);
+  document.getElementById('levelCoinText').textContent=toAr(state.coins);
+  document.getElementById('mapHearts').textContent='❤️'.repeat(5);
+  updateSoundButtons();
+  const tog=document.getElementById('soundToggle');
+  if(tog) tog.checked=!!state.sound;
+}
+
+/* ════════════════════════════════════════════════════
+   MAP RENDERING
+════════════════════════════════════════════════════ */
+function renderMap(){
+  updateHud();
+  const nodes=document.getElementById('mapNodes');
+  nodes.innerHTML='';
+  levels.forEach((level,i)=>{
+    const locked=i>state.unlockedLevel;
+    const completed=state.completedLevels.includes(level.id);
+    const btn=document.createElement('button');
+    btn.className=`map-node ${locked?'locked':'unlocked'} ${completed?'completed':''}`;
+    btn.style.left=`${level.node.left}%`;
+    btn.style.top=`${level.node.top}%`;
+    btn.disabled=locked;
+    btn.innerHTML=`
+      ${locked?'<span class="node-lock">🔒</span>':''}
+      <span class="node-icon-txt">${locked?'❓':level.icon}</span>
+      <span class="node-label">${stripHarakat(level.place)}</span>
+      <span class="node-sublabel">${stripHarakat(level.short)}</span>
+    `;
+    btn.onclick=()=>startLevel(i);
+    nodes.appendChild(btn);
+  });
+  const token=document.getElementById('playerToken');
+  const tl=levels[Math.min(state.unlockedLevel,levels.length-1)];
+  token.innerHTML=`<img src="${characters[state.character].avatarSrc}" alt="${stripHarakat(characters[state.character].name)}"/>`;
+  token.style.left=`${tl.player.left}%`;
+  token.style.top=`${tl.player.top}%`;
+}
+
+/* ════════════════════════════════════════════════════
+   CHARACTER SELECT
+════════════════════════════════════════════════════ */
+function selectCharacter(ch){
+  state.character=ch;
+  saveState();
+  showScreen('mapScreen');
+}
+
+/* ════════════════════════════════════════════════════
+   LEVEL START & RENDER
+════════════════════════════════════════════════════ */
+function startLevel(index){
+  currentLevelIndex=index;
+  currentLives=5;
+  completedTasks=new Set();
+  activeTask=null;
+  currentShopBackground='';
+  focusedShopId='';
+  showScreen('levelScreen');
+  renderLevel();
+  setTask(levels[index].intro);
+}
+
+function renderLevel(){
+  updateHud();
+  const level=levels[currentLevelIndex];
+  // Update level place text
+  document.getElementById('levelPlace').textContent=stripHarakat(level.place);
+  document.getElementById('lifeCount').textContent=toAr(currentLives);
+  document.getElementById('taskProgress').textContent=`${toAr(completedTasks.size)} / ${toAr(level.tasks.length+1)}`;
+  // Apply environment background
+  const envBg=document.getElementById('envBg');
+  envBg.className=`env-bg ${level.envClass}`;
+  // Render environment SVG
+  const envSvg=document.getElementById('envSvg');
+  envSvg.innerHTML=envSvgs[level.id]||'';
+  if(currentShopBackground){
+    applyShopBackground(currentShopBackground);
+    envSvg.classList.add('shop-bg-active');
+  } else {
+    envBg.style.backgroundImage='';
+    envBg.classList.remove('fade-out','fade-in');
+    envSvg.classList.remove('shop-bg-active');
+  }
+  updateShopFocus();
+  // Render interactive buttons
+  renderInteractiveLayer(level);
+}
+
+function renderInteractiveLayer(level){
+  const layer=document.getElementById('interactiveLayer');
+  layer.innerHTML='';
+
+  // NPC main button (intro)
+  const introDone=completedTasks.has(level.intro.id);
+  const npcBtn=document.createElement('button');
+  npcBtn.className='npc-main-btn';
+  npcBtn.style.left='50%';
+  npcBtn.style.bottom='32%';
+  npcBtn.style.position='absolute';
+  npcBtn.style.pointerEvents='all';
+  npcBtn.innerHTML=`
+    <div style="
+      background:rgba(20,5,40,.7);backdrop-filter:blur(8px);
+      border:3px solid ${introDone?'#4CAF50':'rgba(240,180,40,.7)'};
+      border-radius:50%;width:72px;height:72px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:38px;box-shadow:0 0 20px rgba(240,180,40,.4);
+    ">${level.intro.speaker.avatar}</div>
+    <div style="color:#f0d070;font-size:13px;text-align:center;margin-top:4px;
+      background:rgba(20,5,40,.7);border-radius:8px;padding:3px 8px;">
+      ${stripHarakat(level.intro.speaker.name)}
+    </div>
+  `;
+  npcBtn.onclick=()=>{
+    if(!introDone) setTask(level.intro);
+    else showSystemMsg('اختر مكانا في المرحلة للتعلم.');
+  };
+  layer.appendChild(npcBtn);
+
+  // Object buttons
+  level.objects.forEach(obj=>{
+    const done=completedTasks.has(obj.id);
+    const btn=document.createElement('button');
+    btn.className=`scene-obj-btn ${done?'done':''}`;
+    btn.style.left=`${obj.left}%`;
+    btn.style.top=`${obj.top}%`;
+    btn.disabled=done;
+    btn.innerHTML=`<span class="obj-icon-txt">${done?'✅':obj.icon}</span><span class="obj-label-txt">${stripHarakat(obj.label)}</span>`;
+    btn.onclick=()=>{
+      if(!completedTasks.has(level.intro.id)){
+        showSystemMsg('اجب عن التحية اولا.');
+        setTimeout(()=>setTask(level.intro),500);
+        return;
+      }
+      const task=level.tasks.find(t=>t.id===obj.id);
+      if(task){
+        changeBackgroundByScene(obj.id);
+        setTask(task);
+      }
+    };
+    layer.appendChild(btn);
+  });
+}
+
+/* ════════════════════════════════════════════════════
+   TASK / DIALOG
+════════════════════════════════════════════════════ */
+function setTask(task){
+  activeTask=task;
+  if(sceneBackgrounds[task.id]) changeBackgroundByScene(task.id);
+  else{
+    focusedShopId='';
+    updateShopFocus();
+  }
+  document.getElementById('speakerAvatar').textContent=task.speaker.avatar;
+  document.getElementById('speakerName').textContent=stripHarakat(task.speaker.name);
+  const dialogClean=stripHarakat(task.text);
+  document.getElementById('dialogText').textContent=dialogClean;
+  document.getElementById('feedbackText').textContent=currentLives<=1&&task.hint?stripHarakat(task.hint):'';
+  document.getElementById('feedbackText').className=currentLives<=1&&task.hint?'feedback-txt hint':'feedback-txt';
+
+  // Shuffle options (random position for correct answer)
+  const shuffled=[...task.options].sort(()=>Math.random()-.5);
+  const box=document.getElementById('optionsBox');
+  box.innerHTML='';
+  shuffled.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.textContent=stripHarakat(opt.text);
+    btn.onclick=()=>answerTask(btn,opt);
+    box.appendChild(btn);
+  });
+
+  // Auto TTS
+  setTimeout(()=>speakArabic(task.text),400);
+}
+
+function answerTask(btn,opt){
+  if(!activeTask) return;
+  const all=document.querySelectorAll('#optionsBox .choice-btn');
+  if(opt.correct){
+    btn.classList.add('correct-flash');
+    all.forEach(b=>b.disabled=true);
+    playTone('good');
+    completeTask(activeTask);
+  } else {
+    btn.classList.add('wrong-shake');
+    currentLives=Math.max(0,currentLives-1);
+    document.getElementById('lifeCount').textContent=toAr(currentLives);
+    setFeedback('حاول مرة اخرى','bad');
+    playTone('bad');
+    setTimeout(()=>btn.classList.remove('wrong-shake'),500);
+    if(currentLives<=0){all.forEach(b=>b.disabled=true);setTimeout(showFail,700);}
+    else if(activeTask.hint&&currentLives<=1){setTimeout(()=>setFeedback(stripHarakat(activeTask.hint),'hint'),500);}
+  }
+}
+
+function showFinalKeySuccessOverlay(){
+  const scene=document.getElementById('levelScene');
+  if(!scene) return;
+  document.getElementById('finalKeyOverlay')?.remove();
+
+  const overlay=document.createElement('div');
+  overlay.id='finalKeyOverlay';
+  overlay.className='final-key-overlay';
+  overlay.innerHTML='<div class="final-key-center">🗝️</div>';
+  scene.appendChild(overlay);
+
+  setTimeout(()=>overlay.remove(),2300);
+}
+
+function completeTask(task){
+  const level=levels[currentLevelIndex];
+  if(!completedTasks.has(task.id)){
+    completedTasks.add(task.id);
+    state.score+=task.id.includes('intro')?20:100;
+    state.coins+=task.id.includes('intro')?5:20;
+    if(task.item) addUnique(state.inventory,stripHarakat(task.item));
+    if(task.words) task.words.forEach(w=>addWord(w));
+    saveState();
+  }
+  if(sceneBackgrounds[task.id]){
+    focusedShopId='';
+    currentShopBackground='';
+    activeTask=null;
+  }
+  updateHud();
+  setFeedback('احسنت!','good');
+  renderLevel();
+  if(completedTasks.size>=level.tasks.length+1){
+    const isLastStage=currentLevelIndex===levels.length-1;
+    if(isLastStage) showFinalKeySuccessOverlay();
+    setTimeout(()=>completeLevel(),isLastStage?2400:900);
+  } else {
+    setTimeout(()=>{
+      showSystemMsg(completedTasks.has(level.intro.id)?
+        'اختر مكانا اخر في المرحلة.':'تابع الحوار.');
+    },750);
+  }
+}
+
+function showSystemMsg(text){
+  focusedShopId='';
+  updateShopFocus();
+  document.getElementById('speakerAvatar').textContent='✨';
+  document.getElementById('speakerName').textContent='ارشاد';
+  document.getElementById('speakerName').className='speaker-name-txt system-speaker';
+  document.getElementById('dialogText').textContent=text;
+  document.getElementById('optionsBox').innerHTML='';
+  document.getElementById('feedbackText').textContent='';
+  document.getElementById('feedbackText').className='feedback-txt';
+}
+
+function setFeedback(text,type){
+  const f=document.getElementById('feedbackText');
+  f.textContent=text;
+  f.className=`feedback-txt ${type}`;
+}
+
+function completeLevel(){
+  const level=levels[currentLevelIndex];
+  addUnique(state.completedLevels,level.id);
+  if(currentLevelIndex===state.unlockedLevel&&state.unlockedLevel<levels.length-1){
+    state.unlockedLevel+=1;
+  }
+  state.score+=150;state.coins+=40;
+  saveState();
+  playTone('complete');
+  document.getElementById('resultIcon').textContent='🌟';
+  document.getElementById('resultTitle').textContent='احسنت!';
+  document.getElementById('resultMessage').textContent=stripHarakat(level.completeText);
+  document.getElementById('continueBtn').textContent=currentLevelIndex===levels.length-1?'الخريطة':'المتابعة';
+  openModal('resultModal');
+}
+
+function showFail(){
+  document.getElementById('resultIcon').textContent='💔';
+  document.getElementById('resultTitle').textContent='انتهت القلوب';
+  document.getElementById('resultMessage').textContent='اعد المرحلة وانتبه للاشارات.';
+  document.getElementById('continueBtn').textContent='الخريطة';
+  openModal('resultModal');
+}
+
+/* ════════════════════════════════════════════════════
+   MODALS
+════════════════════════════════════════════════════ */
+function openModal(id){
+  if(id==='inventoryModal') renderInventory();
+  if(id==='dictionaryModal') renderDictionary();
+  document.getElementById(id).classList.add('visible');
+}
+function closeModals(){
+  document.querySelectorAll('.modal.visible').forEach(m=>m.classList.remove('visible'));
+}
+
+function renderInventory(){
+  const list=document.getElementById('inventoryList');
+  list.innerHTML='';
+  const items=state.inventory.length?state.inventory:['الحقيبة فارغة'];
+  items.forEach(item=>{
+    const chip=document.createElement('span');
+    chip.className='chip';
+    chip.textContent=item;
+    list.appendChild(chip);
+  });
+}
+
+function renderDictionary(){
+  const list=document.getElementById('dictionaryList');
+  list.innerHTML='';
+  state.dictionary.forEach(word=>{
+    const row=document.createElement('div');
+    row.className='word-row';
+    row.innerHTML=`<span class="word-ar">${stripHarakat(word.ar)}</span><span class="word-tr">${word.tr}</span>`;
+    list.appendChild(row);
+  });
+}
+
+function resetProgress(){
+  state={...defaultState,dictionary:[...dictionarySeed],sound:state.sound};
+  currentLevelIndex=0;currentLives=5;completedTasks=new Set();
+  saveState();closeModals();renderMap();showScreen('openingScreen');
+}
+
+/* ════════════════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════════════════ */
+function addUnique(arr,item){if(!arr.includes(item))arr.push(item);}
+function addWord(word){
+  if(!state.dictionary.some(w=>w.ar===stripHarakat(word.ar))){
+    state.dictionary.push({ar:stripHarakat(word.ar),tr:word.tr,id:stripHarakat(word.ar)});
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   EVENTS SETUP
+════════════════════════════════════════════════════ */
+function setupEvents(){
+  document.getElementById('startBtn').onclick=()=> {
+  showScreen('characterScreen');
+  const bgm = document.getElementById('bgmAudio');
+  if(state.sound) bgm.play().catch(e=>console.log("Audio diblokir browser"));
+};
+
+
+  document.getElementById('backToMapBtn').onclick=()=>showScreen('mapScreen');
+  document.getElementById('continueBtn').onclick=()=>{closeModals();showScreen('mapScreen');};
+  document.getElementById('retryBtn').onclick=()=>{closeModals();startLevel(currentLevelIndex);};
+  // Close modals on backdrop click
+  document.querySelectorAll('.modal').forEach(m=>{
+    m.onclick=(e)=>{if(e.target===m&&m.id!=='resultModal')closeModals();};
+  });
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals();});
+  // Load TTS voices
+  window.speechSynthesis&&window.speechSynthesis.onvoiceschanged!=undefined&&
+    (window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices());
+}
+
+/* ════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════ */
+function initApp(){
+  setupEvents();
+  //preloadShopBackgrounds();
+  makeStars('starsBg',100);
+  makeStars('starsBg2',60);
+  updateHud();
+  renderMap();
+  // Brief loading splash
+  setTimeout(()=>{
+    document.getElementById('loadingScreen').classList.remove('active');
+    document.getElementById('openingScreen').classList.add('active');
+    setTimeout(() => { preloadShopBackgrounds(); }, 500);
+  },1200);
+
+
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initApp);
+} else { initApp(); }
+</script>
+</body>
+</html>
+}
